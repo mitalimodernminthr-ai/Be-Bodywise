@@ -6,7 +6,7 @@ import { CATEGORIES, GOALS, PRODUCTS, productsIn, type CategoryId, type Product,
 import { useStore } from '../lib/store';
 
 /** Browse every category and product. Before onboarding she can start a journey from here. */
-export default function Explore({ onBack, onStart }: { onBack: () => void; onStart?: (id: ProductId) => void }) {
+export default function Explore({ onBack, onStart, onRoutine }: { onBack: () => void; onStart?: (id: ProductId) => void; onRoutine?: () => void }) {
   const { state } = useStore();
   const mine = state.profile?.productId;
   const [cat, setCat] = useState<CategoryId>(mine ? PRODUCTS[mine].category : 'hair');
@@ -36,7 +36,7 @@ export default function Explore({ onBack, onStart }: { onBack: () => void; onSta
               }}
               className={`relative shrink-0 rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${active ? 'text-cream' : 'bg-white/80 text-plum shadow-card'}`}
             >
-              {active && <motion.span layoutId="explore-cat" className="absolute inset-0 rounded-full bg-plum" transition={{ type: 'spring', stiffness: 450, damping: 32 }} />}
+              {active && <motion.span initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 30 }} className="absolute inset-0 rounded-full bg-plum" />}
               <span className="relative">
                 {c.emoji} {c.label}
               </span>
@@ -44,9 +44,7 @@ export default function Explore({ onBack, onStart }: { onBack: () => void; onSta
           );
         })}
       </div>
-
-      <AnimatePresence mode="wait">
-        <motion.div key={cat} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.22 }} className="mt-4 space-y-3">
+        <motion.div key={cat} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22 }} className="mt-4 space-y-3">
           <div className="text-xs text-plum/55">
             {list.length} {list.length === 1 ? 'product' : 'products'} · {CATEGORIES.find((c) => c.id === cat)!.blurb}
           </div>
@@ -60,10 +58,10 @@ export default function Explore({ onBack, onStart }: { onBack: () => void; onSta
               onStart={onStart}
               requested={requested.includes(p.id)}
               onRequest={() => setRequested((r) => [...r, p.id])}
+              onRoutine={onRoutine}
             />
           ))}
         </motion.div>
-      </AnimatePresence>
 
       <p className="mt-6 text-center text-[11px] text-plum/50">
         Product details are written in plain language for this concept and may not match the latest packs. Always follow your pack’s directions. Not medical advice.
@@ -80,6 +78,7 @@ function ProductRow({
   onStart,
   requested,
   onRequest,
+  onRoutine,
 }: {
   p: Product;
   mine: boolean;
@@ -88,6 +87,7 @@ function ProductRow({
   onStart?: (id: ProductId) => void;
   requested: boolean;
   onRequest: () => void;
+  onRoutine?: () => void;
 }) {
   const { notify } = useStore();
   const g = GOALS[p.goals[0]];
@@ -136,7 +136,13 @@ function ProductRow({
                 <Button full onClick={() => onStart(p.id)}>
                   Start my journey with this <ArrowRight size={16} />
                 </Button>
-              ) : !mine ? (
+              ) : null}
+              {!onStart && onRoutine && !mine && (
+                <Button full onClick={onRoutine}>
+                  Add to my routine <ArrowRight size={16} />
+                </Button>
+              )}
+              {onStart ? null : !mine ? (
                 requested ? (
                   <div className="flex items-center gap-2 rounded-xl bg-plum p-3 text-sm text-cream">
                     <Check size={16} /> Sample requested · demo only, nothing was sent

@@ -7,7 +7,7 @@ import { goalsOf, routineOf } from '../lib/calc';
 import { useStore } from '../lib/store';
 
 
-export default function About({ onBack }: { onBack: () => void }) {
+export default function About({ onBack, onRoutine }: { onBack: () => void; onRoutine?: () => void }) {
   const { state, reset, notify } = useStore();
   const [confirm, setConfirm] = useState(false);
   const p = state.profile;
@@ -54,6 +54,11 @@ export default function About({ onBack }: { onBack: () => void }) {
             ))}
             <div>{SKIN_TYPES[p.skinType].emoji} {SKIN_TYPES[p.skinType].label} skin</div>
           </div>
+          {onRoutine && (
+            <button onClick={onRoutine} className="mt-3 w-full rounded-xl bg-plum py-2.5 text-sm font-semibold text-cream">
+              Manage my products & goals
+            </button>
+          )}
         </div>
       )}
 
@@ -96,7 +101,7 @@ export default function About({ onBack }: { onBack: () => void }) {
       <p className="mt-6 text-center text-[11px] text-plum/45">
         An independent concept built for the Mosaic Wellness Builder Challenge. Not an official Bodywise app. Not medical advice.
       </p>
-      <p className="mt-2 text-center text-[11px] text-plum/35">App version 3.2</p>
+      <p className="mt-2 text-center text-[11px] text-plum/35">App version 3.4</p>
     </div>
   );
 }

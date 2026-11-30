@@ -14,7 +14,7 @@ export interface Toast {
 
 interface Store {
   state: AppState;
-  setProfile: (p: Profile) => void;
+  setProfile: (p: Profile) => boolean;
   updateLog: (date: string, patch: Partial<DayLog>) => void;
   toggleUsedToday: () => boolean; // whole routine; returns new used value
   toggleProductToday: (id: ProductId) => boolean; // one product; returns new value for it

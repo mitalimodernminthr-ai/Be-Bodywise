@@ -8,6 +8,17 @@ export function routineOf(p: Profile): RoutineItem[] {
   return list.filter((r) => PRODUCTS[r.id]);
 }
 
+/** When she started a product: its own date if added later, otherwise the journey start. */
+export function productStart(p: Profile, id: ProductId): string {
+  const item = (p.products ?? []).find((r) => r.id === id);
+  return item?.startDate && diffDays(p.startDate, item.startDate) > 0 ? item.startDate : p.startDate;
+}
+
+/** Week number for one product (products added later start at their own week 1). */
+export function productWeek(p: Profile, id: ProductId, today = todayKey()): number {
+  return Math.max(1, Math.ceil((diffDays(productStart(p, id), today) + 1) / 7));
+}
+
 /** Every goal she picked, main goal first. */
 export function goalsOf(p: Profile): GoalId[] {
   return p.goalIds?.length ? p.goalIds : [p.goalId];
@@ -216,9 +227,10 @@ export function bottle(s: AppState, id: ProductId = s.profile!.productId, today 
   // Each (mock) refill from the Report adds a fresh pack. Old data used one shared counter.
   const refills = s.refills?.[id] ?? (id === p.productId ? s.reorders ?? 0 : 0);
   const total = Math.round(size.uses * item.bottleFill) + size.uses * refills;
-  const days = dayNumber(p, today);
+  const start = productStart(p, id);
+  const days = Math.max(1, diffDays(start, today) + 1);
   let used = 0;
-  for (let i = 0; i < days; i++) if (usedProductOn(s.logs[addDays(p.startDate, i)], id)) used++;
+  for (let i = 0; i < days; i++) if (usedProductOn(s.logs[addDays(start, i)], id)) used++;
   const remaining = Math.max(0, total - used);
   const expected = product.perWeek / 7;
   // Use her real usage rate once there are a few days of data; assume the target rate before that.

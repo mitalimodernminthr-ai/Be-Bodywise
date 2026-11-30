@@ -1,11 +1,11 @@
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Camera, Check, ChevronLeft, ChevronRight, Droplet, FileHeart, Flame, Lightbulb, Route, Undo2 } from 'lucide-react';
+import { Camera, Check, Repeat, ChevronLeft, ChevronRight, Droplet, FileHeart, Flame, Lightbulb, Route, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import type { Tab } from '../App';
 import { CountUp, Pills, ProductArt, ProgressRing, SectionTitle } from '../components/ui';
 import { GOALS, PRODUCTS, TIPS } from '../data/products';
-import { allBottles, buildPlan, goalsOf, dayNumber, phaseForWeek, routineOf, routinePerWeek, streakInfo, usedProductOn, weekNumber } from '../lib/calc';
+import { allBottles, buildPlan, goalsOf, productWeek, dayNumber, phaseForWeek, routineOf, routinePerWeek, streakInfo, usedProductOn, weekNumber } from '../lib/calc';
 import { addDays, diffDays, fromKey, todayKey, WEEKDAYS } from '../lib/dates';
 import { useStore } from '../lib/store';
 import type { Mood, Stress, Sun } from '../lib/types';
@@ -20,7 +20,7 @@ const MOODS: { v: Mood; e: string; l: string }[] = [
   { v: 5, e: '🥰', l: 'Great' },
 ];
 
-export default function Today({ goTo }: { goTo: (t: Tab) => void }) {
+export default function Today({ goTo, onRoutine }: { goTo: (t: Tab) => void; onRoutine: () => void }) {
   const { state, toggleUsedToday, toggleProductToday, patch, notify } = useStore();
   const p = state.profile!;
   const t = todayKey();
@@ -34,7 +34,8 @@ export default function Today({ goTo }: { goTo: (t: Tab) => void }) {
   const multi = routine.length > 1;
   const target = routinePerWeek(p);
   const doneLabel = multi ? 'I did my routine today' : product.action === 'took' ? 'I took it today' : 'I used it today';
-  const phase = phaseForWeek(plan, week);
+  // The main product's own week (it may have been added after the journey started).
+  const phase = phaseForWeek(plan, productWeek(p, p.productId));
 
   // progress ring = days used in this journey week
   const weekStart = addDays(p.startDate, (week - 1) * 7);
@@ -78,6 +79,13 @@ export default function Today({ goTo }: { goTo: (t: Tab) => void }) {
         <p className="mt-1 text-sm text-plum/60">
           Week {week} · {phase.title} · {multi ? `${routine.length} products` : product.short}
         </p>
+        <motion.button
+          whileTap={{ scale: 0.95 }}
+          onClick={onRoutine}
+          className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-xs font-semibold shadow-card"
+        >
+          <Repeat size={13} /> Edit products · add or switch
+        </motion.button>
       </div>
 
       {/* Big button */}

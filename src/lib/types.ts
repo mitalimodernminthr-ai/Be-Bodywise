@@ -12,6 +12,7 @@ export interface RoutineItem {
   id: ProductId;
   sizeIndex: number; // index into product.sizes
   bottleFill: number; // 1 = brand new, 0.75, 0.5
+  startDate?: string; // when she started this product (added later = its own week 1)
 }
 
 export interface Profile {

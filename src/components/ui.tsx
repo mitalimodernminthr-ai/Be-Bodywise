@@ -80,7 +80,7 @@ export function Pills<T extends string | number>({
           className={`relative flex-1 rounded-xl px-2 py-2 text-sm font-medium transition-colors ${value === o.value ? 'text-cream' : 'text-plum/70'}`}
         >
           {value === o.value && (
-            <motion.span layoutId={layoutId} className="absolute inset-0 rounded-xl bg-plum" transition={{ type: 'spring', stiffness: 450, damping: 32 }} />
+            <motion.span key={`${layoutId}-${String(o.value)}`} initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 30 }} className="absolute inset-0 rounded-xl bg-plum" />
           )}
           <span className="relative">{o.label}</span>
         </button>

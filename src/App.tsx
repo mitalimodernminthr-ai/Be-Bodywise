@@ -10,6 +10,7 @@ import Onboarding from './screens/Onboarding';
 import Today from './screens/Today';
 import WhatsNext from './screens/WhatsNext';
 import Explore from './screens/Explore';
+import Routine from './screens/Routine';
 import type { ProductId } from './data/products';
 
 // Chart screens load on demand, so the first screen opens fast.
@@ -17,7 +18,7 @@ const Progress = lazy(() => import('./screens/Progress'));
 const Report = lazy(() => import('./screens/Report'));
 
 export type Tab = 'today' | 'journey' | 'progress' | 'report';
-export type Overlay = null | 'about' | 'next' | 'explore';
+export type Overlay = null | 'about' | 'next' | 'explore' | 'routine';
 
 const TABS: { id: Tab; label: string; icon: typeof CalendarHeart }[] = [
   { id: 'today', label: 'Today', icon: CalendarHeart },
@@ -87,17 +88,20 @@ export default function App() {
     );
   } else if (overlay === 'about') {
     key = 'about';
-    screen = <About onBack={() => setOverlay(null)} />;
+    screen = <About onBack={() => setOverlay(null)} onRoutine={() => setOverlay('routine')} />;
+  } else if (overlay === 'routine') {
+    key = 'routine';
+    screen = <Routine onBack={() => setOverlay(null)} />;
   } else if (overlay === 'next') {
     key = 'next';
     screen = <WhatsNext onBack={() => setOverlay(null)} onExplore={() => setOverlay('explore')} />;
   } else if (overlay === 'explore') {
     key = 'explore';
-    screen = <Explore onBack={() => setOverlay('next')} />;
+    screen = <Explore onBack={() => setOverlay('next')} onRoutine={() => setOverlay('routine')} />;
   } else {
     key = tab;
     screen = {
-      today: <Today goTo={setTab} />,
+      today: <Today goTo={setTab} onRoutine={() => setOverlay('routine')} />,
       journey: <Journey />,
       progress: <Progress />,
       report: <Report onNext={() => setOverlay('next')} />,

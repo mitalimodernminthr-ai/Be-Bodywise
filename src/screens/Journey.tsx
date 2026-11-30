@@ -3,7 +3,7 @@ import { AlertTriangle, CheckCircle2, ChevronDown, FlaskConical, MapPin, Octagon
 import { useEffect, useRef, useState } from 'react';
 import { Disclaimer, ProductArt, SectionTitle } from '../components/ui';
 import { checkSymptom, MAINTENANCE, PRODUCTS, SKIN_TYPES, SYMPTOMS, TIMELINE_LABEL, type ProductId, type SymptomId } from '../data/products';
-import { buildPlan, phaseForWeek, routineOf, weekNumber, type Plan } from '../lib/calc';
+import { buildPlan, phaseForWeek, productWeek, routineOf, type Plan } from '../lib/calc';
 import { useStore } from '../lib/store';
 import type { Profile } from '../lib/types';
 
@@ -13,7 +13,8 @@ export default function Journey() {
   const routine = routineOf(p);
   const [sel, setSel] = useState<ProductId>(routine[0].id);
   const plan = buildPlan(p, sel);
-  const week = weekNumber(p);
+  // Products added later count weeks from the day they were added.
+  const week = productWeek(p, sel);
   const shownWeek = Math.min(week, plan.totalWeeks);
   const [open, setOpen] = useState<number | null>(shownWeek);
   const hereRef = useRef<HTMLDivElement>(null);
@@ -35,11 +36,11 @@ export default function Journey() {
                 key={r.id}
                 onClick={() => {
                   setSel(r.id);
-                  setOpen(Math.min(week, buildPlan(p, r.id).totalWeeks));
+                  setOpen(Math.min(productWeek(p, r.id), buildPlan(p, r.id).totalWeeks));
                 }}
                 className={`relative shrink-0 rounded-full px-3.5 py-2 text-sm font-medium ${active ? 'text-cream' : 'bg-white/80 text-plum shadow-card'}`}
               >
-                {active && <motion.span layoutId="journey-prod" className="absolute inset-0 rounded-full bg-plum" transition={{ type: 'spring', stiffness: 450, damping: 32 }} />}
+                {active && <motion.span initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 30 }} className="absolute inset-0 rounded-full bg-plum" />}
                 <span className="relative">{PRODUCTS[r.id].short}</span>
               </button>
             );
