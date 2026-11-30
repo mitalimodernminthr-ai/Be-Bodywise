@@ -4,7 +4,7 @@ import { ClipboardCheck, Check, Repeat, ChevronLeft, ChevronRight, Droplet, File
 import { useState } from 'react';
 import type { Tab } from '../App';
 import { CountUp, Pills, ProductArt, ProgressRing, SectionTitle } from '../components/ui';
-import { GOALS, PRODUCTS, TIPS } from '../data/products';
+import { PRODUCTS, TIPS } from '../data/products';
 import { allBottles, buildPlan, goalsOf, productWeek, dayNumber, phaseForWeek, routineOf, routinePerWeek, streakInfo, usedProductOn, weekNumber } from '../lib/calc';
 import { addDays, diffDays, fromKey, todayKey, WEEKDAYS } from '../lib/dates';
 import { useStore } from '../lib/store';
@@ -370,7 +370,7 @@ function WellnessCheckin() {
   return (
     <div className="card p-4">
       <SectionTitle
-        eyebrow="Wellness check-in · under 20 sec"
+        eyebrow="Wellness check-in"
         title="How are you today?"
         right={
           <motion.span key={done} initial={{ scale: 1.3 }} animate={{ scale: 1 }} className={`chip ${done === 5 ? 'bg-sage text-sage-dark' : 'bg-plum/5'}`}>
@@ -468,7 +468,7 @@ function WellnessCheckin() {
       <div className="flex items-center justify-between pt-3">
         <div>
           <div className="text-sm font-medium">Period day</div>
-          <div className="text-xs text-plum/75">Optional · helps spot patterns</div>
+          
         </div>
         <button role="switch" aria-checked={!!log.period} aria-label="Period day" onClick={() => set({ period: !log.period })} className="grid place-items-center px-1">
           <span className={`relative block h-8 w-14 rounded-full transition-colors ${log.period ? 'bg-[#C4566C]' : 'bg-plum/25'}`}>
@@ -499,7 +499,6 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
 function TipCard({ day }: { day: number }) {
   const { state } = useStore();
   const goals = goalsOf(state.profile!);
-  const goal = goals[0];
   const tips = TIPS.filter((t) => t.goals === 'all' || t.goals.some((g) => goals.includes(g)));
   const [idx, setIdx] = useState(day % tips.length);
   const tip = tips[idx];
@@ -537,9 +536,6 @@ function TipCard({ day }: { day: number }) {
         <button onClick={() => step(1)} className="flex h-11 items-center gap-1 rounded-full bg-white/70 px-4 text-sm font-semibold text-sage-dark">
           Next tip <ChevronRight size={16} />
         </button>
-      </div>
-      <div className="mt-2 text-center text-[11px] text-sage-dark">
-        Tip {idx + 1} of {tips.length} · for {goals.length > 1 ? 'your goals' : GOALS[goal].label.toLowerCase()}
       </div>
     </div>
   );

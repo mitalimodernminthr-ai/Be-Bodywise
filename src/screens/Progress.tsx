@@ -56,7 +56,7 @@ export default function Progress() {
                 ? 'Rate where you’re starting today — this becomes your “before”.'
                 : thisWeekDone
                   ? 'Nice. You can change it anytime this week.'
-                  : `One quick rating${goals.length > 1 ? ' per goal' : ''}. Takes 10 seconds.`}
+                  : `One quick rating${goals.length > 1 ? ' per concern' : ''}.`}
             </p>
           </div>
         </div>
@@ -203,7 +203,6 @@ function ThenVsNow() {
                 </div>
               );
             })}
-          <p className="text-[11px] text-plum/75">Your own eye on your own progress — rated each week.</p>
         </div>
       )}
     </div>
@@ -343,7 +342,6 @@ function CheckinForm({ onClose, defaultWeek }: { onClose: () => void; defaultWee
       <Button full className="mt-6" onClick={save}>
         Save check-in
       </Button>
-      <p className="mt-2 text-center text-[11px] text-plum/75">No AI analysis — your progress is your own eye and your own ratings.</p>
     </>
   );
 }

@@ -34,7 +34,7 @@ export default function WhatsNext({ onBack, onExplore }: { onBack: () => void; o
       <motion.button whileTap={{ scale: 0.9 }} onClick={onBack} className="mb-4 flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-2 text-sm font-medium shadow-card">
         <ArrowLeft size={16} /> Back
       </motion.button>
-      <div className="label mb-1">Picked for your {goalsOf(p).length > 1 ? 'goals' : `${GOALS[p.goalId].label.toLowerCase()} goal`}</div>
+      <div className="label mb-1">Picked for your {goalsOf(p).length > 1 ? 'concerns' : GOALS[p.goalId].label.toLowerCase()}</div>
       <h1 className="text-[28px] leading-tight">What’s next</h1>
 
       <motion.div
@@ -56,7 +56,7 @@ export default function WhatsNext({ onBack, onExplore }: { onBack: () => void; o
             <div className="mb-1 text-xs font-bold uppercase tracking-wider text-sage-dark">Why this pairs well</div>
             <p className="text-[15px] leading-relaxed text-[#2E4A36]">{whyText}</p>
           </div>
-          <p className="mt-3 text-xs text-plum/75">Tip: introduce one new product at a time and patch-test first.</p>
+          
 
           <AnimatePresence mode="wait">
             {state.sampleRequested ? (

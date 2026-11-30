@@ -347,7 +347,7 @@ function NormalChecker({ plan, week, p }: { plan: Plan; week: number; p: Profile
           </motion.div>
         )}
       </AnimatePresence>
-      {!res && <p className="mt-3 text-xs text-plum/75">Tap what you’re noticing for an instant, honest answer.</p>}
+      
     </div>
   );
 }

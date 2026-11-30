@@ -21,7 +21,6 @@ export default function Explore({ onBack, onStart, onRoutine }: { onBack: () => 
       </motion.button>
       <div className="label mb-1">The full range</div>
       <h1 className="text-[28px] leading-tight">Explore all products</h1>
-      <p className="mt-1 text-sm text-plum/75">What each one is for, how long it usually takes, and what pairs well.</p>
 
       {/* Category pills */}
       <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -45,9 +44,6 @@ export default function Explore({ onBack, onStart, onRoutine }: { onBack: () => 
         })}
       </div>
         <motion.div key={cat} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22 }} className="mt-4 space-y-3">
-          <div className="text-xs text-plum/75">
-            {list.length} {list.length === 1 ? 'product' : 'products'} · {CATEGORIES.find((c) => c.id === cat)!.blurb}
-          </div>
           {list.map((p) => (
             <ProductRow
               key={p.id}

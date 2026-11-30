@@ -173,7 +173,7 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
             {/* 1 — GOAL: pick an area (chip), its goals appear below */}
             {step === 'goal' && (
               <>
-                <Q eyebrow="Step 1 of 5" title="What are your goals?" sub="Tap an area, then pick your goals. You can choose from more than one area." />
+                <Q eyebrow="Step 1 of 5" title="What would you like to fix?" />
                 <div className="grid grid-cols-2 gap-2.5" role="tablist" aria-label="Areas">
                   {groups.map((grp) => {
                     const count = grp.goals.filter((g) => goalIds.includes(g)).length;
@@ -211,7 +211,7 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
                       role="tabpanel"
                     >
                       <div className="label mb-2 px-1">
-                        {openGroupData.emoji} {openGroupData.label} goals
+                        {openGroupData.emoji} {openGroupData.label}
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {openGroupData.goals.map((g) => {
@@ -238,7 +238,7 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
 
                 {goalIds.length > 0 && (
                   <div className="mt-4">
-                    <div className="label mb-2">Your goals ({goalIds.length})</div>
+                    <div className="label mb-2">Your concerns ({goalIds.length})</div>
                     <div className="flex flex-wrap gap-1.5">
                       {goalIds.map((g) => (
                         <button
@@ -260,9 +260,8 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
             {step === 'products' && goalId && (
               <>
                 <Q
-                  eyebrow={`Step 2 of 5 · ${goalIds.length} ${goalIds.length === 1 ? 'goal' : 'goals'}`}
+                  eyebrow={`Step 2 of 5 · ${goalIds.length} ${goalIds.length === 1 ? 'concern' : 'concerns'}`}
                   title="Which of these are you using?"
-                  sub="Tick all that you use, across all your goals. We’ll track them together as your routine."
                 />
                 <div className="space-y-5">
                   {byGoal.map(({ goal, products }) => (
@@ -277,7 +276,7 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
                           ))}
                         </div>
                       ) : (
-                        <p className="text-xs text-plum/75">Products for this goal are listed above.</p>
+                        <p className="text-xs text-plum/75">Products for this are listed above.</p>
                       )}
                     </div>
                   ))}
@@ -298,7 +297,7 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
                 )}
                 {picked.length > 0 && (
                   <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-2xl bg-sage/60 p-3 text-sm">
-                    ✓ {picked.length} {picked.length === 1 ? 'product' : 'products'} in your routine across {goalIds.length} {goalIds.length === 1 ? 'goal' : 'goals'}.
+                    ✓ {picked.length} {picked.length === 1 ? 'product' : 'products'} in your routine for {goalIds.length} {goalIds.length === 1 ? 'concern' : 'concerns'}.
                   </motion.div>
                 )}
               </>
@@ -360,7 +359,6 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
               <Choice
                 eyebrow="Step 4 of 5 · Your routine"
                 title="Be honest — what’s your routine style?"
-                sub="No judgement. This helps us nudge you at the right moments."
                 value={routine}
                 onPick={(v) => pickThenNext(() => setRoutine(v))}
                 options={[
@@ -374,7 +372,7 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
             {/* 5 — PACKS */}
             {step === 'bottle' && (
               <>
-                <Q eyebrow="Step 5 of 5" title="Your packs" sub="So we can tell you when each one is running low." />
+                <Q eyebrow="Step 5 of 5" title="Your packs" />
                 <div className="space-y-4">
                   <label className="card block p-4">
                     <div className="label mb-2 flex items-center gap-1.5">
@@ -426,7 +424,7 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
                       </div>
                     );
                   })}
-                  <p className="text-center text-xs text-plum/75">We’ll update these from your real usage.</p>
+                  
                 </div>
               </>
             )}
@@ -451,7 +449,7 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
             }}
             className="py-4 text-base"
           >
-            See suggested products · {goalIds.length} {goalIds.length === 1 ? 'goal' : 'goals'} <ArrowRight size={18} />
+            See suggested products · {goalIds.length} {goalIds.length === 1 ? 'concern' : 'concerns'} <ArrowRight size={18} />
           </Button>
         ) : (
           <Button full disabled={!canNext} onClick={() => go(1)} className="py-4 text-base">
@@ -479,7 +477,7 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
       >
         {goalId && (
           <>
-            <p className="mb-3 text-sm text-plum/75">Bodywise products made for your goals. Next, you’ll tick the ones you use.</p>
+            
             {byGoal.map(({ goal, products }) => (
             <div key={goal} className="mb-4">
             <div className="label mb-2">
@@ -616,10 +614,10 @@ function ReadyCard({ picked, goalIds, skinType, startDate }: { picked: ProductId
   const longest = Math.max(...picked.map((id) => buildPlan(base, id).totalWeeks));
   const notes = picked.map((id) => PRODUCTS[id].note).filter(Boolean) as string[];
   const rows = [
-    { k: goalIds.length > 1 ? 'Goals' : 'Goal', v: goalIds.map((g) => `${GOALS[g].emoji} ${GOALS[g].label}`).join(', ') },
+    { k: goalIds.length > 1 ? 'Concerns' : 'Concern', v: goalIds.map((g) => `${GOALS[g].emoji} ${GOALS[g].label}`).join(', ') },
     { k: 'Skin type', v: `${SKIN_TYPES[skinType].emoji} ${SKIN_TYPES[skinType].label}` },
     { k: 'Your timeline', v: `${longest} weeks` },
-    { k: 'First changes', v: goalIds.length > 1 ? `from week ${Math.min(...picked.map((id) => buildPlan(base, id).visibleFrom))}, depending on the goal` : `usually weeks ${plan.visibleFrom}–${plan.visibleTo}` },
+    { k: 'First changes', v: goalIds.length > 1 ? `from week ${Math.min(...picked.map((id) => buildPlan(base, id).visibleFrom))}, depending on the concern` : `usually weeks ${plan.visibleFrom}–${plan.visibleTo}` },
   ];
   return (
     <div className="pt-2">

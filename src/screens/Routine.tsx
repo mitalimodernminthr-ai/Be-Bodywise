@@ -58,9 +58,9 @@ export default function Routine({ onBack }: { onBack: () => void }) {
   };
 
   const toggleGoal = (g: GoalId) => {
-    if (goals.includes(g) && goals.length === 1) return notify('Keep at least one goal.', { error: true });
+    if (goals.includes(g) && goals.length === 1) return notify('Keep at least one concern.', { error: true });
     const next = goals.includes(g) ? goals.filter((x) => x !== g) : [...goals, g];
-    save(routine, next, goals.includes(g) ? `${GOALS[g].label} removed from your goals` : `${GOALS[g].label} added to your goals`);
+    save(routine, next, goals.includes(g) ? `${GOALS[g].label} removed from your concerns` : `${GOALS[g].label} added to your concerns`);
   };
 
   return (
@@ -68,9 +68,7 @@ export default function Routine({ onBack }: { onBack: () => void }) {
       <motion.button whileTap={{ scale: 0.9 }} onClick={onBack} className="mb-4 flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-2 text-sm font-medium shadow-card">
         <ArrowLeft size={16} /> Back
       </motion.button>
-      <div className="label mb-1">Use different products anytime</div>
       <h1 className="text-[28px] leading-tight">My products</h1>
-      <p className="mt-1 text-sm text-plum/75">Add, remove or switch products whenever you like. Your streak and check-ins stay.</p>
 
       {/* Current routine */}
       <div className="mt-5 space-y-2.5">
@@ -124,9 +122,9 @@ export default function Routine({ onBack }: { onBack: () => void }) {
       {/* Goals */}
       <div className="mt-6">
         <div className="mb-2 flex items-center justify-between">
-          <div className="label">My goals</div>
+          <div className="label">My concerns</div>
           <button onClick={() => setEditGoals((e) => !e)} className="text-xs font-semibold text-[#9E4A63]">
-            {editGoals ? 'Done' : 'Edit goals'}
+            {editGoals ? 'Done' : 'Edit concerns'}
           </button>
         </div>
         {!editGoals ? (
@@ -215,7 +213,6 @@ export default function Routine({ onBack }: { onBack: () => void }) {
             })}
           </motion.div>
       </div>
-      <p className="mt-6 text-center text-[11px] text-plum/75">Introduce one new product at a time and patch-test first.</p>
     </div>
   );
 }

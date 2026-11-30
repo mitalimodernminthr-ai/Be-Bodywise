@@ -110,7 +110,7 @@ export const CATEGORIES: Category[] = [
   { id: 'body', label: 'Body care', emoji: '🧴', blurb: 'Body acne, texture, dryness', tint: '#DCEBDF' },
   { id: 'underarm', label: 'Underarm care', emoji: '🌸', blurb: 'Dark underarms, odour', tint: '#F6D5D0' },
   { id: 'face', label: 'Face & sun care', emoji: '☀️', blurb: 'Tone, lines, lips, SPF', tint: '#FBE3C8' },
-  { id: 'nutrition', label: 'Nutrition gummies', emoji: '🍬', blurb: 'Glow, sleep, daily nutrition', tint: '#EFE1F0' },
+  { id: 'nutrition', label: 'Nutrition gummies', emoji: '🍬', blurb: 'Dull skin, sleep, energy', tint: '#EFE1F0' },
   { id: 'pcos', label: 'PCOS / hormonal', emoji: '🌙', blurb: 'Cycle & hormonal balance', tint: '#E4EEF2' },
 ];
 
@@ -126,17 +126,17 @@ export const GOALS: Record<GoalId, Goal> = {
   strawberry: { id: 'strawberry', label: 'Strawberry skin / bumpy texture', emoji: '🍓', ratingQuestion: 'How smooth does the skin feel to touch?', ratingLow: 'Very bumpy', ratingHigh: 'Smooth', visibleFrom: 3, visibleTo: 8 },
   uneven: { id: 'uneven', label: 'Uneven tone', emoji: '🎨', ratingQuestion: 'How even does your skin tone look this week?', ratingLow: 'Very uneven', ratingHigh: 'Even', visibleFrom: 6, visibleTo: 12 },
   hairfall: { id: 'hairfall', label: 'Hair fall', emoji: '🪮', ratingQuestion: 'How much hair are you losing (comb, pillow, shower)?', ratingLow: 'A lot', ratingHigh: 'Very little', visibleFrom: 6, visibleTo: 12 },
-  hairgrowth: { id: 'hairgrowth', label: 'Hair growth / thinning', emoji: '🌱', ratingQuestion: 'How full does your hair (parting, hairline) look?', ratingLow: 'Thin', ratingHigh: 'Full', visibleFrom: 10, visibleTo: 16 },
+  hairgrowth: { id: 'hairgrowth', label: 'Hair thinning', emoji: '🌱', ratingQuestion: 'How full does your hair (parting, hairline) look?', ratingLow: 'Thin', ratingHigh: 'Full', visibleFrom: 10, visibleTo: 16 },
   dandruff: { id: 'dandruff', label: 'Dandruff / itchy scalp', emoji: '❄️', ratingQuestion: 'How flake-free and comfortable is your scalp?', ratingLow: 'Lots of flakes', ratingHigh: 'Clear & calm', visibleFrom: 1, visibleTo: 4 },
   postpartum: { id: 'postpartum', label: 'Post-pregnancy hair fall', emoji: '🤱', ratingQuestion: 'How much hair are you losing this week?', ratingLow: 'A lot', ratingHigh: 'Very little', visibleFrom: 8, visibleTo: 16 },
   breakage: { id: 'breakage', label: 'Breakage / frizz', emoji: '✂️', ratingQuestion: 'How smooth and strong does your hair feel?', ratingLow: 'Frizzy, snapping', ratingHigh: 'Smooth & strong', visibleFrom: 1, visibleTo: 6 },
-  glow: { id: 'glow', label: 'Skin glow', emoji: '✨', ratingQuestion: 'How bright and healthy does your skin look?', ratingLow: 'Dull', ratingHigh: 'Glowing', visibleFrom: 6, visibleTo: 12 },
+  glow: { id: 'glow', label: 'Dull skin', emoji: '✨', ratingQuestion: 'How bright and healthy does your skin look?', ratingLow: 'Dull', ratingHigh: 'Glowing', visibleFrom: 6, visibleTo: 12 },
   wrinkles: { id: 'wrinkles', label: 'Fine lines / wrinkles', emoji: '🪞', ratingQuestion: 'How smooth do your fine lines look?', ratingLow: 'Very visible', ratingHigh: 'Softened', visibleFrom: 8, visibleTo: 16 },
   lips: { id: 'lips', label: 'Dry / dark lips', emoji: '💋', ratingQuestion: 'How soft and even do your lips look?', ratingLow: 'Dry & dark', ratingHigh: 'Soft & even', visibleFrom: 1, visibleTo: 6 },
-  sleep: { id: 'sleep', label: 'Better sleep', emoji: '😴', ratingQuestion: 'How rested do you feel when you wake up?', ratingLow: 'Exhausted', ratingHigh: 'Well rested', visibleFrom: 1, visibleTo: 4 },
-  stress: { id: 'stress', label: 'Stress & muscle recovery', emoji: '🧘‍♀️', ratingQuestion: 'How calm and relaxed have you felt this week?', ratingLow: 'Very tense', ratingHigh: 'Calm', visibleFrom: 1, visibleTo: 4 },
-  nutrition: { id: 'nutrition', label: 'Daily nutrition & energy', emoji: '🍊', ratingQuestion: 'How is your overall energy this week?', ratingLow: 'Drained', ratingHigh: 'Energetic', visibleFrom: 4, visibleTo: 8 },
-  cycle: { id: 'cycle', label: 'Cycle & hormonal balance', emoji: '🌙', ratingQuestion: 'How balanced have you felt this week (cycle, mood, skin)?', ratingLow: 'Very off', ratingHigh: 'Balanced', visibleFrom: 8, visibleTo: 12 },
+  sleep: { id: 'sleep', label: 'Poor sleep', emoji: '😴', ratingQuestion: 'How rested do you feel when you wake up?', ratingLow: 'Exhausted', ratingHigh: 'Well rested', visibleFrom: 1, visibleTo: 4 },
+  stress: { id: 'stress', label: 'Stress & sore muscles', emoji: '🧘‍♀️', ratingQuestion: 'How calm and relaxed have you felt this week?', ratingLow: 'Very tense', ratingHigh: 'Calm', visibleFrom: 1, visibleTo: 4 },
+  nutrition: { id: 'nutrition', label: 'Low energy', emoji: '🍊', ratingQuestion: 'How is your overall energy this week?', ratingLow: 'Drained', ratingHigh: 'Energetic', visibleFrom: 4, visibleTo: 8 },
+  cycle: { id: 'cycle', label: 'Irregular cycle / hormones', emoji: '🌙', ratingQuestion: 'How balanced have you felt this week (cycle, mood, skin)?', ratingLow: 'Very off', ratingHigh: 'Balanced', visibleFrom: 8, visibleTo: 12 },
 };
 
 // ---------------------------------------------------------------------
@@ -679,7 +679,7 @@ export const FAQ: { q: string; a: string }[] = [
   { q: 'Can I use two acids together?', a: 'Usually yes, if they’re on different areas or at different times (e.g. a salicylic body wash in the shower and an acid roll-on on underarms). Avoid layering two leave-on acids on the same spot until you know how your skin reacts. If you feel stinging or see redness, cut back to one.' },
   { q: 'Will switching products cause a reaction?', a: 'Not usually — but any new product can. Patch-test on a small area for 24–48 hours first, and introduce one new product at a time so you know what’s working (or not).' },
   { q: 'Can I take two different gummies together?', a: 'Often yes, but check both labels so you don’t double up on the same vitamin or mineral. If you take medicines, are pregnant or breastfeeding, ask your doctor first.' },
-  { q: 'Do I have to start my timeline again if I switch?', a: 'For the same goal, you keep the progress you’ve made. A new product with a different active may take its own few weeks to show results, so expect a fresh, shorter wait.' },
+  { q: 'Do I have to start my timeline again if I switch?', a: 'For the same concern, you keep the progress you’ve made. A new product with a different active may take its own few weeks to show results, so expect a fresh, shorter wait.' },
   { q: 'What if I take a break?', a: 'Short breaks are fine. Results like even tone or fuller hair build slowly and can fade slowly too, so getting back on track sooner helps you keep what you’ve gained.' },
 ];
 
@@ -778,7 +778,7 @@ export interface DemoPreset {
 }
 
 export const DEMO_PRESETS: DemoPreset[] = [
-  { id: 'full', label: 'Full routine · 3 goals', emoji: '🌟', blurb: 'Pigmentation + hair fall + sleep: Roll-On, Biotin Gummies, Magnesium Gummies', goal: 'pigmentation', goals: ['pigmentation', 'hairfall', 'sleep'], products: ['rollon', 'biotin', 'magnesium'] },
+  { id: 'full', label: 'Full routine · 3 concerns', emoji: '🌟', blurb: 'Pigmentation + hair fall + sleep: Roll-On, Biotin Gummies, Magnesium Gummies', goal: 'pigmentation', goals: ['pigmentation', 'hairfall', 'sleep'], products: ['rollon', 'biotin', 'magnesium'] },
   { id: 'underarm', label: 'Dark underarms', emoji: '🌸', blurb: 'Underarm Roll-On + Salicylic Body Wash', goal: 'pigmentation', products: ['rollon', 'bodywash'] },
   { id: 'hair', label: 'Hair fall', emoji: '💇‍♀️', blurb: 'Biotin Gummies + Rosemary Serum', goal: 'hairfall', products: ['biotin', 'rosemarySerum'] },
   { id: 'acne', label: 'Body acne', emoji: '🫧', blurb: 'AHA BHA Body Wash + Urea Lotion', goal: 'acne', products: ['ahaWash', 'lotion'] },

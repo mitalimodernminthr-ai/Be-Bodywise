@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, Eye, HeartHandshake, RotateCcw, Timer } from 'lucide-react';
+import { ArrowLeft, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '../components/ui';
 import { PRODUCTS, SKIN_TYPES, GOALS } from '../data/products';
@@ -20,25 +20,7 @@ export default function About({ onBack, onRoutine }: { onBack: () => void; onRou
 
       <div className="label mb-1">Bodywise Journey</div>
       <h1 className="text-[28px] leading-tight">Settings</h1>
-      <p className="mt-2 text-[15px] leading-relaxed text-plum/75">Know what to expect, stay consistent, and see your own progress.</p>
 
-      <div className="mt-6 space-y-2">
-        {[
-          { i: Timer, t: 'Know what to expect', d: 'An honest, week-by-week timeline for your product, goal and skin.' },
-          { i: Eye, t: 'See your progress', d: 'Your own weekly ratings and streaks — no fake AI analysis.' },
-          { i: HeartHandshake, t: 'Feel good daily', d: 'Tiny wellness check-ins linked to your skin goal.' },
-        ].map(({ i: Icon, t, d }) => (
-          <div key={t} className="card flex items-start gap-3 p-4">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blush/60">
-              <Icon size={18} />
-            </div>
-            <div>
-              <div className="font-semibold">{t}</div>
-              <div className="text-sm text-plum/75">{d}</div>
-            </div>
-          </div>
-        ))}
-      </div>
 
       {p && (
         <div className="card mt-6 p-4 text-sm">
@@ -56,7 +38,7 @@ export default function About({ onBack, onRoutine }: { onBack: () => void; onRou
           </div>
           {onRoutine && (
             <button onClick={onRoutine} className="mt-3 w-full rounded-xl bg-plum py-2.5 text-sm font-semibold text-cream">
-              Manage my products & goals
+              Manage my products & concerns
             </button>
           )}
         </div>
@@ -101,7 +83,7 @@ export default function About({ onBack, onRoutine }: { onBack: () => void; onRou
       <p className="mt-6 text-center text-[11px] text-plum/75">
         An independent concept built for the Mosaic Wellness Builder Challenge. Not an official Bodywise app. Not medical advice.
       </p>
-      <p className="mt-2 text-center text-[11px] text-plum/75">App version 4.2</p>
+      <p className="mt-2 text-center text-[11px] text-plum/75">App version 4.3</p>
     </div>
   );
 }

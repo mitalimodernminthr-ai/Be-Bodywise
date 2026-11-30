@@ -150,7 +150,7 @@ function BottleCountdown({ daysLeft, pct, endDate, used, total, name, container 
           ~<CountUp to={daysLeft} /> <span className="text-lg">{daysLeft === 1 ? 'day' : 'days'}</span>
         </div>
         <div className="mt-1 text-xs text-plum/75">
-          Around {prettyDate(endDate, { day: 'numeric', month: 'long' })} · {used} of ~{total} uses so far, based on how often you use it.
+          Around {prettyDate(endDate, { day: 'numeric', month: 'long' })} · {used} of ~{total} uses
         </div>
       </div>
     </div>
