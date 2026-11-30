@@ -101,7 +101,7 @@ export default function About({ onBack, onRoutine }: { onBack: () => void; onRou
       <p className="mt-6 text-center text-[11px] text-plum/75">
         An independent concept built for the Mosaic Wellness Builder Challenge. Not an official Bodywise app. Not medical advice.
       </p>
-      <p className="mt-2 text-center text-[11px] text-plum/75">App version 4.0</p>
+      <p className="mt-2 text-center text-[11px] text-plum/75">App version 4.1</p>
     </div>
   );
 }

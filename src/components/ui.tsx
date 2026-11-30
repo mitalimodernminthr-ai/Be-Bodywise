@@ -1,4 +1,4 @@
-import { animate, AnimatePresence, motion, useMotionValue, useTransform, type HTMLMotionProps } from 'framer-motion';
+import { animate, AnimatePresence, motion, useDragControls, useMotionValue, useTransform, type HTMLMotionProps } from 'framer-motion';
 import { AlertCircle, CheckCircle2, X } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -193,33 +193,49 @@ export function SectionTitle({ eyebrow, title, right }: { eyebrow?: string; titl
   );
 }
 
-export function Sheet({ open, onClose, children, title }: { open: boolean; onClose: () => void; children: ReactNode; title?: string }) {
+export function Sheet({ open, onClose, children, title, footer }: { open: boolean; onClose: () => void; children: ReactNode; title?: string; footer?: ReactNode }) {
   // Rendered into the phone frame (not the scrolling page) so it always appears on the visible screen.
   const host = typeof document !== 'undefined' ? document.getElementById('sheet-root') : null;
+  // Drag-to-close only from the handle/header — so swiping inside the list scrolls it normally on phones.
+  const controls = useDragControls();
   const ui = (
     <AnimatePresence>
       {open && (
         <motion.div className="pointer-events-auto absolute inset-0 z-40 flex items-end" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <div className="absolute inset-0 bg-plum/30 backdrop-blur-[2px]" onClick={onClose} />
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={title}
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 320, damping: 34 }}
             drag="y"
+            dragListener={false}
+            dragControls={controls}
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0, bottom: 0.6 }}
             onDragEnd={(_, info) => info.offset.y > 120 && onClose()}
-            className="relative max-h-[88%] w-full overflow-y-auto rounded-t-[28px] bg-cream px-5 pb-8 pt-3 shadow-2xl"
+            // Framer sets touch-action on draggable elements, which blocks finger-scrolling inside.
+            // Allow normal scrolling here; only the handle (touch-none) starts a drag.
+            style={{ touchAction: 'auto' }}
+            className="relative flex max-h-[88%] w-full flex-col rounded-t-[28px] bg-cream shadow-2xl"
           >
-            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-plum/15" />
-            <div className="mb-2 flex items-center justify-between">
-              {title && <h3 className="text-xl">{title}</h3>}
-              <button onClick={onClose} aria-label="Close" className="ml-auto grid h-9 w-9 place-items-center rounded-full bg-plum/5">
-                <X size={18} />
-              </button>
+            {/* Handle + title: the only place that drags the sheet */}
+            <div className="shrink-0 cursor-grab touch-none px-5 pt-3 active:cursor-grabbing" onPointerDown={(e) => controls.start(e)}>
+              <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-plum/20" />
+              <div className="mb-2 flex items-center justify-between gap-3">
+                {title && <h3 className="text-xl leading-tight">{title}</h3>}
+                <button onClick={onClose} onPointerDown={(e) => e.stopPropagation()} aria-label="Close" className="ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full bg-plum/5">
+                  <X size={18} />
+                </button>
+              </div>
             </div>
-            {children}
+            {/* Scrollable content */}
+            <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 ${footer ? 'pb-4' : 'pb-8'}`}>{children}</div>
+            {/* Pinned action — always visible, never scrolled away */}
+            {footer && <div className="shrink-0 border-t border-plum/5 bg-cream px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3">{footer}</div>}
           </motion.div>
         </motion.div>
       )}

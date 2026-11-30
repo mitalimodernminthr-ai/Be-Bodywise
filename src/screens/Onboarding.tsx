@@ -1,6 +1,6 @@
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, CalendarDays, Check, Moon, Plus, Sun as SunIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, Check, Moon, Plus, Sun as SunIcon, X } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Button, ProductArt, Sheet, TapCard } from '../components/ui';
 import {
@@ -43,6 +43,9 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
   const [goalIds, setGoalIds] = useState<GoalId[]>([]);
   const goalId = goalIds[0];
   const [popup, setPopup] = useState(false);
+  const groups = GOAL_GROUPS.map((grp) => ({ ...grp, goals: grp.goals.filter((g) => !initialProduct || PRODUCTS[initialProduct].goals.includes(g)) })).filter((grp) => grp.goals.length);
+  const [openGroup, setOpenGroup] = useState<string | null>(groups.length === 1 ? groups[0].label : null);
+  const openGroupData = groups.find((grp) => grp.label === openGroup);
   const [picked, setPicked] = useState<ProductId[]>(initialProduct ? [initialProduct] : []);
   const [showAll, setShowAll] = useState(false);
   const [answers, setAnswers] = useState<(number | undefined)[]>([undefined, undefined, undefined]);
@@ -64,7 +67,6 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
     setShowAll(false);
     setGoalIds((gs) => (gs.includes(g) ? gs.filter((x) => x !== g) : [...gs, g]));
   };
-  const goalOptions = initialProduct ? PRODUCTS[initialProduct].goals : null;
 
   const skinType: SkinType = useMemo(() => {
     if (answers.every((a) => a === undefined)) return 'combination';
@@ -134,7 +136,7 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
   const others = PRODUCT_LIST.filter((p) => !suggested.includes(p));
 
   return (
-    <div className="flex min-h-full flex-col px-5 pb-6 pt-5">
+    <div className="flex min-h-full flex-col px-5 pb-20 pt-5">
       {/* header: back + progress dots */}
       <div className="mb-6 flex items-center gap-3">
         <motion.button whileTap={{ scale: 0.9 }} onClick={() => go(-1)} aria-label="Back" className="grid h-10 w-10 place-items-center rounded-full bg-white/80 shadow-card">
@@ -168,37 +170,89 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
             exit="exit"
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           >
-            {/* 1 — GOAL */}
+            {/* 1 — GOAL: pick an area (chip), its goals appear below */}
             {step === 'goal' && (
               <>
-                <Q eyebrow="Step 1 of 5" title="What are your goals?" sub="Pick as many as you like — we’ll suggest products for each one." />
-                <div className="space-y-5">
-                  {GOAL_GROUPS.map((grp) => {
-                    const goals = grp.goals.filter((g) => !goalOptions || goalOptions.includes(g));
-                    if (!goals.length) return null;
+                <Q eyebrow="Step 1 of 5" title="What are your goals?" sub="Tap an area, then pick your goals. You can choose from more than one area." />
+                <div className="grid grid-cols-2 gap-2.5" role="tablist" aria-label="Areas">
+                  {groups.map((grp) => {
+                    const count = grp.goals.filter((g) => goalIds.includes(g)).length;
+                    const active = openGroup === grp.label;
                     return (
-                      <div key={grp.label}>
-                        <div className="label mb-2">
-                          {grp.emoji} {grp.label}
-                        </div>
-                        <div className="grid grid-cols-2 gap-2.5">
-                          {goals.map((g) => (
-                            <TapCard
-                              key={g}
-                              compact
-                              selected={goalIds.includes(g)}
-                              onClick={() => toggleGoal(g)}
-                              className="flex min-h-[64px] items-center gap-2 !p-3"
-                            >
-                              <span className="text-xl">{GOALS[g].emoji}</span>
-                              <span className="text-sm font-semibold leading-snug">{GOALS[g].label}</span>
-                            </TapCard>
-                          ))}
-                        </div>
-                      </div>
+                      <motion.button
+                        key={grp.label}
+                        role="tab"
+                        aria-selected={active}
+                        whileTap={{ scale: 0.96 }}
+                        onClick={() => setOpenGroup(grp.label)}
+                        className={`relative flex items-center gap-2 rounded-2xl px-3.5 py-3 text-left font-semibold transition-colors ${
+                          active ? 'bg-plum text-cream shadow-soft' : 'bg-white/90 text-plum shadow-card ring-1 ring-plum/5'
+                        }`}
+                      >
+                        <span className="text-xl">{grp.emoji}</span>
+                        <span className="flex-1 text-sm">{grp.label}</span>
+                        {count > 0 && (
+                          <span className={`grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-xs ${active ? 'bg-peach text-plum' : 'bg-plum text-cream'}`}>{count}</span>
+                        )}
+                      </motion.button>
                     );
                   })}
                 </div>
+
+                <AnimatePresence mode="wait" initial={false}>
+                  {openGroupData && (
+                    <motion.div
+                      key={openGroupData.label}
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.2 }}
+                      className="mt-4 rounded-3xl bg-blush/30 p-3"
+                      role="tabpanel"
+                    >
+                      <div className="label mb-2 px-1">
+                        {openGroupData.emoji} {openGroupData.label} goals
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {openGroupData.goals.map((g) => {
+                          const on = goalIds.includes(g);
+                          return (
+                            <motion.button
+                              key={g}
+                              whileTap={{ scale: 0.94 }}
+                              onClick={() => toggleGoal(g)}
+                              aria-pressed={on}
+                              className={`flex items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors ${
+                                on ? 'bg-plum text-cream' : 'bg-white text-plum shadow-card ring-1 ring-plum/5'
+                              }`}
+                            >
+                              {on ? <Check size={14} strokeWidth={3} /> : <span>{GOALS[g].emoji}</span>}
+                              {GOALS[g].label}
+                            </motion.button>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {goalIds.length > 0 && (
+                  <div className="mt-4">
+                    <div className="label mb-2">Your goals ({goalIds.length})</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {goalIds.map((g) => (
+                        <button
+                          key={g}
+                          onClick={() => toggleGoal(g)}
+                          aria-label={`Remove ${GOALS[g].label}`}
+                          className="flex items-center gap-1 rounded-full bg-sage/70 px-3 text-xs font-semibold text-sage-dark"
+                        >
+                          {GOALS[g].emoji} {GOALS[g].label} <X size={12} />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </>
             )}
 
@@ -407,7 +461,22 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
       </div>
 
       {/* Suggested-products popup after picking a goal */}
-      <Sheet open={popup && !!goalId} onClose={() => setPopup(false)} title="Suggested for you">
+      <Sheet
+        open={popup && !!goalId}
+        onClose={() => setPopup(false)}
+        title="Suggested for you"
+        footer={
+          <Button
+            full
+            onClick={() => {
+              setPopup(false);
+              window.setTimeout(() => go(1), 200);
+            }}
+          >
+            Next: tick what I use <ArrowRight size={16} />
+          </Button>
+        }
+      >
         {goalId && (
           <>
             <p className="mb-3 text-sm text-plum/75">Bodywise products made for your goals. Next, you’ll tick the ones you use.</p>
@@ -438,16 +507,7 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
             </div>
             </div>
             ))}
-            <Button
-              full
-              className="mt-2"
-              onClick={() => {
-                setPopup(false);
-                window.setTimeout(() => go(1), 200);
-              }}
-            >
-              Next: tick what I use <ArrowRight size={16} />
-            </Button>
+
           </>
         )}
       </Sheet>

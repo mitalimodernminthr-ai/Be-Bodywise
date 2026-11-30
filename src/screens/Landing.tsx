@@ -19,7 +19,7 @@ export default function Landing({ onStart, onExplore }: { onStart: () => void; o
   const [demoOpen, setDemoOpen] = useState(false);
 
   return (
-    <div className="relative flex min-h-full flex-col overflow-hidden px-6 pb-8 pt-10">
+    <div className="relative flex min-h-full flex-col overflow-hidden px-6 pb-20 pt-10">
       {/* soft floating blobs */}
       <motion.div
         className="absolute -right-24 -top-20 h-72 w-72 rounded-full bg-blush/70 blur-2xl"
