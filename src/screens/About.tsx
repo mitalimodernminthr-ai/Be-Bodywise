@@ -113,6 +113,7 @@ export default function About({ onBack }: { onBack: () => void }) {
       <p className="mt-6 text-center text-[11px] text-plum/45">
         An independent concept built for the Mosaic Wellness Builder Challenge. Not an official Bodywise app. Not medical advice.
       </p>
+      <p className="mt-2 text-center text-[11px] text-plum/35">App version 3.0</p>
     </div>
   );
 }
