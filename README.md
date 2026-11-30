@@ -4,6 +4,8 @@
 underarm care, face & sun care, nutrition gummies and PCOS / hormonal),
 built for the Mosaic Wellness Fellowship Builder Challenge. It's an independent concept, not an official Bodywise app.
 
+**Live app:** https://candid-granita-9b3b80.netlify.app (auto-deploys from `main` via Netlify)
+
 No backend, no login. Everything (including photos, resized to 600px) is stored in the browser's localStorage.
 
 ## Run locally
