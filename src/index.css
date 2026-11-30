@@ -26,6 +26,15 @@
   .label { @apply text-[11px] font-semibold uppercase tracking-[0.12em] text-plum/75; }
 }
 
+/* Netlify's free plan pins a non-removable "Powered by Netlify" badge to the bottom-right of the
+   screen. On phones, keep a thin strip free at the bottom so the badge never covers our buttons.
+   (On desktop the app sits in a centred frame, so the badge is outside it.) */
+.badge-safe { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+@media (max-width: 639px) {
+  .badge-safe { padding-bottom: max(54px, env(safe-area-inset-bottom)); }
+  .badge-safe-content { padding-bottom: 12rem !important; }
+}
+
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 

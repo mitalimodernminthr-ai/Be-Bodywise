@@ -71,7 +71,7 @@ export default function About({ onBack, onRoutine }: { onBack: () => void; onRou
           {confirm ? (
             <motion.div key="c" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-2xl bg-[#F9E0DD] p-4">
               <div className="font-semibold text-alert">Delete everything?</div>
-              <p className="mt-1 text-sm text-[#7A2A24]">Your logs, check-ins and plan will be removed from this device. This can’t be undone.</p>
+              <p className="mt-1 text-sm text-[#7A2A24]">Your logs, check-ins and plan will be removed from this device and you’ll go back to the start screen. This can’t be undone.</p>
               <div className="mt-3 flex gap-2">
                 <Button variant="outline" className="flex-1" onClick={() => setConfirm(false)}>
                   Keep my data
@@ -91,7 +91,7 @@ export default function About({ onBack, onRoutine }: { onBack: () => void; onRou
           ) : (
             <motion.div key="r" exit={{ opacity: 0 }}>
               <Button variant="outline" full onClick={() => setConfirm(true)}>
-                <RotateCcw size={16} /> Reset my data
+                <RotateCcw size={16} /> Reset my data · back to start screen
               </Button>
             </motion.div>
           )}
@@ -101,7 +101,7 @@ export default function About({ onBack, onRoutine }: { onBack: () => void; onRou
       <p className="mt-6 text-center text-[11px] text-plum/75">
         An independent concept built for the Mosaic Wellness Builder Challenge. Not an official Bodywise app. Not medical advice.
       </p>
-      <p className="mt-2 text-center text-[11px] text-plum/75">App version 4.1</p>
+      <p className="mt-2 text-center text-[11px] text-plum/75">App version 4.2</p>
     </div>
   );
 }

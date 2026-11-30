@@ -19,8 +19,9 @@ export default function Landing({ onStart, onExplore }: { onStart: () => void; o
   const [demoOpen, setDemoOpen] = useState(false);
 
   return (
-    <div className="relative flex min-h-full flex-col overflow-hidden px-6 pb-20 pt-10">
-      {/* soft floating blobs */}
+    <div className="relative flex min-h-full flex-col px-6 pt-10">
+      {/* soft floating blobs (clipped so they never cause sideways scrolling) */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       <motion.div
         className="absolute -right-24 -top-20 h-72 w-72 rounded-full bg-blush/70 blur-2xl"
         animate={{ x: [0, -20, 0], y: [0, 20, 0] }}
@@ -32,6 +33,7 @@ export default function Landing({ onStart, onExplore }: { onStart: () => void; o
         transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
       />
 
+      </div>
       <div className="relative">
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mb-10 flex items-center gap-2">
           <div className="grid h-9 w-9 place-items-center rounded-xl bg-plum">
@@ -74,11 +76,12 @@ export default function Landing({ onStart, onExplore }: { onStart: () => void; o
         </div>
       </div>
 
+      {/* Main buttons stay pinned at the bottom, above the strip Netlify's badge uses on phones */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 1.2 }}
-        className="relative mt-auto space-y-3 pt-10"
+        className="badge-safe sticky bottom-0 z-10 -mx-6 mt-auto space-y-3 bg-gradient-to-t from-cream via-cream to-cream/0 px-6 pt-8"
       >
         <Button full onClick={onStart} className="py-4 text-base">
           Start my journey <ArrowRight size={18} />
@@ -91,12 +94,10 @@ export default function Landing({ onStart, onExplore }: { onStart: () => void; o
         >
           <Sparkles size={18} className="text-[#9E4A63]" /> Try the demo
         </Button>
-        <div className="flex items-center justify-center gap-5 pt-2">
-          <button onClick={onExplore} className="text-sm font-medium text-plum/75 underline decoration-peach decoration-2 underline-offset-4">
-            Explore all products
-          </button>
-        </div>
-        <p className="pt-2 text-center text-[11px] text-plum/75">No login. Everything stays on your phone.</p>
+        <button onClick={onExplore} className="mx-auto block text-sm font-semibold text-[#9E4A63] underline decoration-peach decoration-2 underline-offset-4">
+          Explore all Bodywise products →
+        </button>
+        <p className="text-center text-[11px] text-plum/75">No login. Everything stays on your phone.</p>
       </motion.div>
 
       <Sheet open={demoOpen} onClose={() => setDemoOpen(false)} title="Which demo?">

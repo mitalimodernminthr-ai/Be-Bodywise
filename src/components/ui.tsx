@@ -233,9 +233,9 @@ export function Sheet({ open, onClose, children, title, footer }: { open: boolea
               </div>
             </div>
             {/* Scrollable content */}
-            <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 ${footer ? 'pb-4' : 'pb-8'}`}>{children}</div>
+            <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 ${footer ? 'pb-4' : 'badge-safe'}`}>{children}</div>
             {/* Pinned action — always visible, never scrolled away */}
-            {footer && <div className="shrink-0 border-t border-plum/5 bg-cream px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3">{footer}</div>}
+            {footer && <div className="badge-safe shrink-0 border-t border-plum/5 bg-cream px-5 pt-3">{footer}</div>}
           </motion.div>
         </motion.div>
       )}

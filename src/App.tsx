@@ -117,16 +117,20 @@ export default function App() {
       <div ref={scrollRef} className="no-scrollbar relative h-full overflow-y-auto overflow-x-hidden">
         {showChrome && <Header onAbout={() => setOverlay('about')} />}
         {showChrome && <DemoBanner />}
-        <AnimatePresence mode="wait" initial={false}>
+        {/* Keyed by app/start so going between them (Exit demo, Reset, finishing setup) swaps instantly
+            instead of waiting on an exit animation that can stall when the data underneath is cleared. */}
+        <AnimatePresence mode="wait" initial={false} key={inApp ? "app" : "start"}>
           <motion.div
             key={key}
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className={showChrome ? 'px-4 pb-32' : ''}
+            className={showChrome ? 'badge-safe-content px-4 pb-32' : ''}
           >
-            <Suspense fallback={<ScreenSkeleton />}>{screen}</Suspense>
+            {/* In-app screens read the profile; ProfileGate stops them rendering the moment data is cleared
+                (e.g. Exit demo / Reset), instead of crashing during their exit animation. */}
+            <Suspense fallback={<ScreenSkeleton />}>{inApp ? <ProfileGate>{screen}</ProfileGate> : screen}</Suspense>
           </motion.div>
         </AnimatePresence>
       </div>
@@ -182,7 +186,7 @@ function Header({ onAbout }: { onAbout: () => void }) {
 }
 
 function DemoBanner() {
-  const { state, patch } = useStore();
+  const { state, patch, reset, notify } = useStore();
   return (
     <AnimatePresence>
       {state.isDemo && !state.demoBannerDismissed && (
@@ -195,9 +199,18 @@ function DemoBanner() {
           <div className="mb-3 flex items-center gap-3 rounded-2xl bg-peach/40 px-4 py-2.5 text-sm">
             <span className="text-base">✨</span>
             <span className="flex-1">
-              You’re viewing <b>sample data</b>. Reset anytime in <Settings size={12} className="inline" /> Settings.
+              You’re viewing <b>sample data</b>.
             </span>
-            <button aria-label="Dismiss" onClick={() => patch({ demoBannerDismissed: true })} className="grid h-7 w-7 place-items-center rounded-full bg-white/60">
+            <button
+              onClick={() => {
+                reset();
+                notify('Demo closed — back to the start ✨');
+              }}
+              className="rounded-full bg-plum px-3 text-xs font-semibold text-cream"
+            >
+              Exit demo
+            </button>
+            <button aria-label="Hide this banner" onClick={() => patch({ demoBannerDismissed: true })} className="grid h-7 w-7 place-items-center rounded-full bg-white/60">
               <X size={14} />
             </button>
           </div>
@@ -209,7 +222,7 @@ function DemoBanner() {
 
 function TabBar({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
   return (
-    <nav className="absolute inset-x-0 bottom-0 z-30 px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+    <nav className="badge-safe absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-cream via-cream/95 to-transparent px-3 pt-3">
       <div className="flex rounded-[26px] bg-white/90 p-1.5 shadow-soft ring-1 ring-plum/5 backdrop-blur-md">
         {TABS.map(({ id, label, icon: Icon }) => {
           const active = tab === id;
@@ -233,6 +246,11 @@ function TabBar({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
       </div>
     </nav>
   );
+}
+
+function ProfileGate({ children }: { children: ReactNode }) {
+  const { state } = useStore();
+  return state.profile ? <>{children}</> : null;
 }
 
 function ScreenSkeleton() {
