@@ -1,0 +1,227 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import { BarChart3, CalendarHeart, FileHeart, Info, Route, X } from 'lucide-react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { ToastHost } from './components/ui';
+import { useStore } from './lib/store';
+import About from './screens/About';
+import Journey from './screens/Journey';
+import Landing from './screens/Landing';
+import Onboarding from './screens/Onboarding';
+import Today from './screens/Today';
+import WhatsNext from './screens/WhatsNext';
+import Explore from './screens/Explore';
+import type { ProductId } from './data/products';
+
+// Chart screens load on demand, so the first screen opens fast.
+const Progress = lazy(() => import('./screens/Progress'));
+const Report = lazy(() => import('./screens/Report'));
+
+export type Tab = 'today' | 'journey' | 'progress' | 'report';
+export type Overlay = null | 'about' | 'next' | 'explore';
+
+const TABS: { id: Tab; label: string; icon: typeof CalendarHeart }[] = [
+  { id: 'today', label: 'Today', icon: CalendarHeart },
+  { id: 'journey', label: 'Journey', icon: Route },
+  { id: 'progress', label: 'Progress', icon: BarChart3 },
+  { id: 'report', label: 'Report', icon: FileHeart },
+];
+
+export default function App() {
+  const { state } = useStore();
+  const [onboarding, setOnboarding] = useState(false);
+  const [startWith, setStartWith] = useState<ProductId | undefined>();
+  const [tab, setTab] = useState<Tab>('today');
+  const [overlay, setOverlay] = useState<Overlay>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const inApp = !!state.profile;
+
+  // Scroll to top whenever the screen changes.
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [tab, overlay, inApp, onboarding]);
+
+  useEffect(() => {
+    if (!state.profile) {
+      setTab('today');
+      setOverlay(null);
+    } else setOnboarding(false);
+  }, [state.profile]);
+
+  let screen: ReactNode;
+  let key: string;
+  if (!inApp && overlay === 'about') {
+    key = 'about-pre';
+    screen = <About onBack={() => setOverlay(null)} />;
+  } else if (!inApp && overlay === 'explore') {
+    key = 'explore-pre';
+    screen = (
+      <Explore
+        onBack={() => setOverlay(null)}
+        onStart={(id) => {
+          setStartWith(id);
+          setOverlay(null);
+          setOnboarding(true);
+        }}
+      />
+    );
+  } else if (!inApp) {
+    key = onboarding ? 'onboarding' : 'landing';
+    screen = onboarding ? (
+      <Onboarding
+        key={startWith ?? 'fresh'}
+        initialProduct={startWith}
+        onExit={() => {
+          setOnboarding(false);
+          setStartWith(undefined);
+        }}
+      />
+    ) : (
+      <Landing
+        onStart={() => {
+          setStartWith(undefined);
+          setOnboarding(true);
+        }}
+        onAbout={() => setOverlay('about')}
+        onExplore={() => setOverlay('explore')}
+      />
+    );
+  } else if (overlay === 'about') {
+    key = 'about';
+    screen = <About onBack={() => setOverlay(null)} />;
+  } else if (overlay === 'next') {
+    key = 'next';
+    screen = <WhatsNext onBack={() => setOverlay(null)} onExplore={() => setOverlay('explore')} />;
+  } else if (overlay === 'explore') {
+    key = 'explore';
+    screen = <Explore onBack={() => setOverlay('next')} />;
+  } else {
+    key = tab;
+    screen = {
+      today: <Today goTo={setTab} />,
+      journey: <Journey />,
+      progress: <Progress />,
+      report: <Report onNext={() => setOverlay('next')} />,
+    }[tab];
+  }
+
+  const showChrome = inApp && !overlay;
+
+  return (
+    <PhoneFrame>
+      <ToastHost />
+      <div ref={scrollRef} className="no-scrollbar relative h-full overflow-y-auto overflow-x-hidden">
+        {showChrome && <Header onAbout={() => setOverlay('about')} />}
+        {showChrome && <DemoBanner />}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={key}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className={showChrome ? 'px-4 pb-32' : ''}
+          >
+            <Suspense fallback={<ScreenSkeleton />}>{screen}</Suspense>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+      {showChrome && <TabBar tab={tab} setTab={setTab} />}
+      <div id="sheet-root" className="pointer-events-none absolute inset-0 z-40" />
+    </PhoneFrame>
+  );
+}
+
+function PhoneFrame({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex h-full w-full items-center justify-center sm:p-6">
+      <div className="relative h-full w-full max-w-[420px] overflow-hidden bg-cream sm:h-[min(880px,calc(100vh-48px))] sm:rounded-[40px] sm:shadow-[0_30px_80px_-20px_rgba(91,42,74,0.35)] sm:ring-8 sm:ring-white/70">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function Header({ onAbout }: { onAbout: () => void }) {
+  return (
+    <div className="sticky top-0 z-20 flex items-center justify-between bg-cream/85 px-4 pb-2 pt-4 backdrop-blur-md">
+      <div className="flex items-center gap-2">
+        <div className="grid h-8 w-8 place-items-center rounded-xl bg-plum">
+          <div className="h-3.5 w-3.5 rounded-full border-[3px] border-peach" />
+        </div>
+        <span className="font-serif text-lg">Bodywise Journey</span>
+      </div>
+      <motion.button
+        whileTap={{ scale: 0.9, rotate: -10 }}
+        onClick={onAbout}
+        aria-label="Settings and about"
+        className="grid h-10 w-10 place-items-center rounded-full bg-white/80 shadow-card"
+      >
+        <Info size={18} />
+      </motion.button>
+    </div>
+  );
+}
+
+function DemoBanner() {
+  const { state, patch } = useStore();
+  return (
+    <AnimatePresence>
+      {state.isDemo && !state.demoBannerDismissed && (
+        <motion.div
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: 'auto', opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          className="overflow-hidden px-4"
+        >
+          <div className="mb-3 flex items-center gap-3 rounded-2xl bg-peach/40 px-4 py-2.5 text-sm">
+            <span className="text-base">✨</span>
+            <span className="flex-1">
+              You’re viewing <b>sample data</b>. Reset anytime in <Info size={12} className="inline" />.
+            </span>
+            <button aria-label="Dismiss" onClick={() => patch({ demoBannerDismissed: true })} className="grid h-7 w-7 place-items-center rounded-full bg-white/60">
+              <X size={14} />
+            </button>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function TabBar({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
+  return (
+    <nav className="absolute inset-x-0 bottom-0 z-30 px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+      <div className="flex rounded-[26px] bg-white/90 p-1.5 shadow-soft ring-1 ring-plum/5 backdrop-blur-md">
+        {TABS.map(({ id, label, icon: Icon }) => {
+          const active = tab === id;
+          return (
+            <motion.button
+              key={id}
+              whileTap={{ scale: 0.9 }}
+              onClick={() => setTab(id)}
+              className="relative flex flex-1 flex-col items-center gap-0.5 rounded-[20px] py-2"
+              aria-current={active ? 'page' : undefined}
+            >
+              {active && (
+                <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-[20px] bg-blush/70" transition={{ type: 'spring', stiffness: 500, damping: 35 }} />
+              )}
+              <Icon size={20} className={`relative transition-colors ${active ? 'text-plum' : 'text-plum/45'}`} strokeWidth={active ? 2.4 : 2} />
+              <span className={`relative text-[11px] font-semibold ${active ? 'text-plum' : 'text-plum/45'}`}>{label}</span>
+            </motion.button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
+function ScreenSkeleton() {
+  return (
+    <div className="space-y-4 pt-2" aria-label="Loading">
+      <div className="skeleton h-8 w-1/2 rounded-lg" />
+      <div className="skeleton h-40 rounded-2xl" />
+      <div className="skeleton h-56 rounded-2xl" />
+    </div>
+  );
+}

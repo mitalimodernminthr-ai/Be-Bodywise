@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply font-sans text-plum antialiased;
+    background: radial-gradient(1200px 600px at 10% 0%, #FBE3DC 0%, transparent 60%),
+      radial-gradient(900px 600px at 100% 100%, #E9F1EA 0%, transparent 55%), #F7EDE6;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, h3 { @apply font-serif; }
+  button { touch-action: manipulation; }
+}
+
+@layer components {
+  .card { @apply rounded-2xl bg-white/85 shadow-card ring-1 ring-plum/5 backdrop-blur; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium; }
+  .label { @apply text-[11px] font-semibold uppercase tracking-[0.12em] text-plum/55; }
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+input[type='range'].bw-range { -webkit-appearance: none; appearance: none; height: 8px; border-radius: 999px; background: linear-gradient(90deg, #F4B9A3 var(--fill, 50%), #F3E4DE var(--fill, 50%)); outline: none; }
+input[type='range'].bw-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #5B2A4A; border: 4px solid #fff; box-shadow: 0 2px 8px rgba(91,42,74,.3); cursor: pointer; }
+input[type='range'].bw-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #5B2A4A; border: 4px solid #fff; box-shadow: 0 2px 8px rgba(91,42,74,.3); cursor: pointer; }
+
+@keyframes shimmer { 0% { background-position: -200px 0; } 100% { background-position: 200px 0; } }
+.skeleton { background: linear-gradient(90deg, #F6E9E3 0px, #FBF3EF 80px, #F6E9E3 160px); background-size: 400px 100%; animation: shimmer 1.4s infinite linear; }
