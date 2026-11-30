@@ -89,7 +89,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const checkins = [...s.checkins.filter((x) => x.week !== c.week), c].sort((a, b) => a.week - b.week);
       return commit(
         { ...s, checkins },
-        'Couldn’t save your photo — this device’s storage is full. Try deleting an older photo, or save the rating without a photo.',
+        'Couldn’t save your check-in — this device’s storage seems full or blocked.',
       );
     },
     loadDemo: (presetId) => {

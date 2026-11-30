@@ -1,6 +1,6 @@
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Camera, Check, Repeat, ChevronLeft, ChevronRight, Droplet, FileHeart, Flame, Lightbulb, Route, Undo2 } from 'lucide-react';
+import { ClipboardCheck, Check, Repeat, ChevronLeft, ChevronRight, Droplet, FileHeart, Flame, Lightbulb, Route, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import type { Tab } from '../App';
 import { CountUp, Pills, ProductArt, ProgressRing, SectionTitle } from '../components/ui';
@@ -72,11 +72,11 @@ export default function Today({ goTo, onRoutine }: { goTo: (t: Tab) => void; onR
     <div className="space-y-5 pt-1">
       {/* Greeting */}
       <div>
-        <p className="text-sm text-plum/60">{greet} ✿</p>
+        <p className="text-sm text-plum/75">{greet} ✿</p>
         <h1 className="text-[28px] leading-tight">
           Day <CountUp to={day} /> of your journey
         </h1>
-        <p className="mt-1 text-sm text-plum/60">
+        <p className="mt-1 text-sm text-plum/75">
           Week {week} · {phase.title} · {multi ? `${routine.length} products` : product.short}
         </p>
         <motion.button
@@ -89,7 +89,7 @@ export default function Today({ goTo, onRoutine }: { goTo: (t: Tab) => void; onR
       </div>
 
       {/* Big button */}
-      <div className="card relative overflow-hidden p-5">
+      <div className="card relative overflow-hidden p-5" data-tour="log">
         <div className="absolute -right-16 -top-16 h-40 w-40 rounded-full bg-blush/50 blur-2xl" />
         <div className="relative flex flex-col items-center">
           <ProgressRing value={usedThisWeek / target} size={216} stroke={14}>
@@ -131,26 +131,35 @@ export default function Today({ goTo, onRoutine }: { goTo: (t: Tab) => void; onR
               <motion.div
                 animate={streak > 0 ? { scale: [1, 1.15, 1], rotate: [0, -6, 6, 0] } : {}}
                 transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 1.5 }}
-                className={`grid h-10 w-10 place-items-center rounded-full ${streak > 0 ? 'bg-peach/60 text-[#C2502E]' : 'bg-plum/5 text-plum/30'}`}
+                className={`grid h-10 w-10 place-items-center rounded-full ${streak > 0 ? 'bg-peach/60 text-[#C2502E]' : 'bg-plum/5 text-plum/55'}`}
               >
                 <Flame size={20} fill={streak > 0 ? 'currentColor' : 'none'} />
               </motion.div>
               <div>
-                <div className="font-serif text-xl leading-none">
-                  <CountUp to={streak} /> <span className="text-sm font-sans text-plum/60">{unit} streak</span>
-                </div>
-                <div className="text-xs text-plum/50">{nextMilestoneText(streak, unit)}</div>
+                {streak > 0 ? (
+                  <>
+                    <div className="font-serif text-xl leading-none">
+                      <CountUp to={streak} /> <span className="font-sans text-sm text-plum/75">{unit} streak</span>
+                    </div>
+                    <div className="text-xs text-plum/75">{nextMilestoneText(streak, unit)}</div>
+                  </>
+                ) : (
+                  <>
+                    <div className="text-sm font-semibold">Start your streak today</div>
+                    <div className="text-xs text-plum/75">{unit === 'day' ? 'Small daily taps add up' : 'Hit your weekly target'}</div>
+                  </>
+                )}
               </div>
             </div>
             <div className="text-right">
               <div className="font-serif text-xl leading-none">
                 {usedThisWeek}/{target}
               </div>
-              <div className="text-xs text-plum/50">{target < 7 ? `${target}× a week target` : 'this week'}</div>
+              <div className="text-xs text-plum/75">{target < 7 ? `${target}× a week target` : 'this week'}</div>
             </div>
           </div>
           {log.used && (
-            <button onClick={() => toggleUsedToday()} className="mt-3 flex items-center gap-1 text-xs text-plum/50 underline underline-offset-2">
+            <button onClick={() => toggleUsedToday()} className="mt-3 flex items-center gap-1 text-xs text-plum/75 underline underline-offset-2">
               <Undo2 size={12} /> Undo — I tapped by mistake
             </button>
           )}
@@ -180,7 +189,7 @@ export default function Today({ goTo, onRoutine }: { goTo: (t: Tab) => void; onR
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="text-sm font-semibold leading-tight">{pr.short}</div>
-                        <div className="text-[11px] text-plum/55">{pr.perWeek >= 7 ? 'Every day' : `${pr.perWeek}× a week`}</div>
+                        <div className="text-[11px] text-plum/75">{pr.perWeek >= 7 ? 'Every day' : `${pr.perWeek}× a week`}</div>
                       </div>
                       <span className={`grid h-6 w-6 place-items-center rounded-md border-2 ${on ? 'border-sage-dark bg-sage-dark text-white' : 'border-plum/20'}`}>
                         {on && <Check size={14} strokeWidth={3} />}
@@ -222,7 +231,7 @@ function NextUp({ week, phaseText, goTo }: { week: number; phaseText: string; go
   const daysToNextWeek = 7 - ((dayNumber(p) - 1) % 7);
 
   const action = !hasBaseline || !checkedIn
-    ? { icon: Camera, title: !hasBaseline ? 'Take your week 0 check-in' : `Do your week ${week} check-in`, sub: 'One photo + one rating · 30 seconds', tab: 'progress' as Tab }
+    ? { icon: ClipboardCheck, title: !hasBaseline ? 'Take your week 0 check-in' : `Do your week ${week} check-in`, sub: 'One quick rating · 10 seconds', tab: 'progress' as Tab }
     : reportReady
       ? { icon: FileHeart, title: 'Your progress report is ready', sub: minLeft <= 7 ? `Something runs out in ~${minLeft} days` : 'See your proof so far', tab: 'report' as Tab }
       : { icon: Route, title: `Next check-in in ${daysToNextWeek} ${daysToNextWeek === 1 ? 'day' : 'days'}`, sub: 'Meanwhile: see what to expect this week', tab: 'journey' as Tab };
@@ -241,17 +250,17 @@ function NextUp({ week, phaseText, goTo }: { week: number; phaseText: string; go
         </motion.div>
         <div className="min-w-0 flex-1">
           <div className="font-semibold">{action.title}</div>
-          <div className="text-xs text-plum/60">{action.sub}</div>
+          <div className="text-xs text-plum/75">{action.sub}</div>
         </div>
-        <ChevronRight className="shrink-0 text-plum/40" />
+        <ChevronRight className="shrink-0 text-plum/75" />
       </button>
       <button onClick={() => goTo('journey')} className="flex w-full items-start gap-3 border-t border-plum/5 bg-blush/20 px-4 py-3 text-left">
         <span className="pt-0.5 text-lg">🗓️</span>
         <div className="min-w-0 flex-1">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-plum/50">This week · Week {week}</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-plum/75">This week · Week {week}</div>
           <div className="text-sm leading-snug">{phaseText.split('. ')[0]}.</div>
         </div>
-        <ChevronRight size={16} className="mt-1 shrink-0 text-plum/40" />
+        <ChevronRight size={16} className="mt-1 shrink-0 text-plum/75" />
       </button>
     </div>
   );
@@ -280,7 +289,7 @@ function WeekStrip() {
     <div className="card p-4">
       <div className="mb-3 flex items-center justify-between">
         <div className="label">Last 7 days</div>
-        <div className="flex gap-3 text-[11px] text-plum/50">
+        <div className="flex gap-3 text-[11px] text-plum/75">
           <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-plum" /> used</span>
           <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-blush" /> missed</span>
         </div>
@@ -292,11 +301,11 @@ function WeekStrip() {
           const isToday = d === t;
           return (
             <motion.div key={d} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }} className="flex flex-col items-center gap-1.5">
-              <span className={`text-[11px] font-medium ${isToday ? 'text-plum' : 'text-plum/45'}`}>{WEEKDAYS[fromKey(d).getDay()][0]}</span>
+              <span className={`text-[11px] font-medium ${isToday ? 'text-plum' : 'text-plum/75'}`}>{WEEKDAYS[fromKey(d).getDay()][0]}</span>
               <motion.span
                 layout
                 className={`grid h-9 w-9 place-items-center rounded-full text-xs font-semibold ${
-                  before ? 'bg-plum/5 text-plum/25' : used ? 'bg-plum text-cream' : isToday ? 'border-2 border-dashed border-peach bg-white text-plum' : 'bg-blush/70 text-plum/50'
+                  before ? 'bg-plum/5 text-plum/25' : used ? 'bg-plum text-cream' : isToday ? 'border-2 border-dashed border-peach bg-white text-plum' : 'bg-blush/70 text-plum/75'
                 }`}
               >
                 {used ? <Check size={15} strokeWidth={3} /> : fromKey(d).getDate()}
@@ -339,8 +348,8 @@ function NudgeCard() {
         ) : (
           <motion.div key="a" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
             <div className="rounded-xl bg-sage/60 p-3 text-[15px] leading-relaxed">{answer === 'yes' ? n.yesReply : n.noReply}</div>
-            <p className="mt-2 text-xs text-plum/55">{routineHint}</p>
-            <button onClick={() => setAnswer(null)} className="mt-2 text-xs font-medium text-plum/50 underline underline-offset-2">
+            <p className="mt-2 text-xs text-plum/75">{routineHint}</p>
+            <button onClick={() => setAnswer(null)} className="mt-2 text-xs font-medium text-plum/75 underline underline-offset-2">
               Change answer
             </button>
           </motion.div>
@@ -373,7 +382,7 @@ function WellnessCheckin() {
 
       {/* Water */}
       <Row label="Water" hint={`${log.water ?? 0} glasses`}>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="grid grid-cols-4 gap-2">
           {Array.from({ length: 8 }, (_, i) => {
             const filled = (log.water ?? 0) > i;
             return (
@@ -382,9 +391,10 @@ function WellnessCheckin() {
                 whileTap={{ scale: 0.8 }}
                 aria-label={`${i + 1} glasses`}
                 onClick={() => set({ water: log.water === i + 1 ? i : i + 1 })}
-                className={`grid h-9 w-8 place-items-center rounded-lg transition-colors ${filled ? 'bg-[#BFDCEB] text-[#2F6E8E]' : 'bg-plum/5 text-plum/25'}`}
+                aria-pressed={filled}
+                className={`grid h-11 place-items-center rounded-xl transition-colors ${filled ? 'bg-[#BFDCEB] text-[#2F6E8E]' : 'bg-plum/5 text-plum/55'}`}
               >
-                <Droplet size={16} fill={filled ? 'currentColor' : 'none'} />
+                <Droplet size={18} fill={filled ? 'currentColor' : 'none'} />
               </motion.button>
             );
           })}
@@ -404,7 +414,7 @@ function WellnessCheckin() {
           style={{ ['--fill' as string]: `${((sleep - 3) / 8) * 100}%` }}
           aria-label="Hours of sleep"
         />
-        <div className="mt-1 flex justify-between text-[10px] text-plum/40">
+        <div className="mt-1 flex justify-between text-[10px] text-plum/75">
           <span>3h</span>
           <span>7h</span>
           <span>11h</span>
@@ -458,15 +468,16 @@ function WellnessCheckin() {
       <div className="flex items-center justify-between pt-3">
         <div>
           <div className="text-sm font-medium">Period day</div>
-          <div className="text-xs text-plum/50">Optional · helps spot patterns</div>
+          <div className="text-xs text-plum/75">Optional · helps spot patterns</div>
         </div>
-        <button
-          role="switch"
-          aria-checked={!!log.period}
-          onClick={() => set({ period: !log.period })}
-          className={`relative h-8 w-14 rounded-full transition-colors ${log.period ? 'bg-[#D97A8C]' : 'bg-plum/15'}`}
-        >
-          <motion.span layout transition={{ type: 'spring', stiffness: 600, damping: 30 }} className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow ${log.period ? 'right-1' : 'left-1'}`} />
+        <button role="switch" aria-checked={!!log.period} aria-label="Period day" onClick={() => set({ period: !log.period })} className="grid place-items-center px-1">
+          <span className={`relative block h-8 w-14 rounded-full transition-colors ${log.period ? 'bg-[#C4566C]' : 'bg-plum/25'}`}>
+            <motion.span
+              animate={{ x: log.period ? 24 : 0 }}
+              transition={{ type: 'spring', stiffness: 600, damping: 30 }}
+              className="absolute left-1 top-1 h-6 w-6 rounded-full bg-white shadow"
+            />
+          </span>
         </button>
       </div>
     </div>
@@ -478,7 +489,7 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
     <div className="border-b border-plum/5 py-3 last:border-0">
       <div className="mb-2 flex items-center justify-between">
         <span className="text-sm font-medium">{label}</span>
-        {hint && <span className="text-xs text-plum/50">{hint}</span>}
+        {hint && <span className="text-xs text-plum/75">{hint}</span>}
       </div>
       {children}
     </div>
@@ -495,7 +506,7 @@ function TipCard({ day }: { day: number }) {
   const step = (d: number) => setIdx((i) => (i + d + tips.length) % tips.length);
   return (
     <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-sage/80 to-[#E7F0E4] p-4 shadow-card">
-      <div className="label mb-2 flex items-center gap-1.5 text-sage-dark/80">
+      <div className="label mb-2 flex items-center gap-1.5 text-sage-dark">
         <Lightbulb size={13} /> Today’s tip · {tip.tag}
       </div>
       <motion.div
@@ -514,22 +525,20 @@ function TipCard({ day }: { day: number }) {
         </AnimatePresence>
       </motion.div>
       <div className="mt-3 flex items-center justify-between gap-2">
-        <button onClick={() => step(-1)} aria-label="Previous tip" className="grid h-8 w-8 place-items-center rounded-full bg-white/60 text-sage-dark">
-          <ChevronLeft size={16} />
+        <button onClick={() => step(-1)} aria-label="Previous tip" className="grid h-11 w-11 place-items-center rounded-full bg-white/70 text-sage-dark">
+          <ChevronLeft size={18} />
         </button>
-        {/* Each dot is one tip — tap a dot to jump to it */}
-        <div className="flex flex-1 flex-wrap items-center justify-center gap-1">
+        {/* Dots show how many tips there are and which one you're on. Swipe or use the buttons. */}
+        <div className="flex flex-1 flex-wrap items-center justify-center gap-1" aria-hidden="true">
           {tips.map((_, i) => (
-            <button key={i} onClick={() => setIdx(i)} aria-label={`Tip ${i + 1} of ${tips.length}`} className="grid h-6 place-items-center px-0.5">
-              <span className={`block h-1.5 rounded-full transition-all ${i === idx ? 'w-4 bg-sage-dark' : 'w-1.5 bg-sage-dark/25'}`} />
-            </button>
+            <span key={i} className={`block h-1.5 rounded-full transition-all ${i === idx ? 'w-4 bg-sage-dark' : 'w-1.5 bg-sage-dark/30'}`} />
           ))}
         </div>
-        <button onClick={() => step(1)} className="flex h-8 items-center gap-1 rounded-full bg-white/60 px-3 text-xs font-semibold text-sage-dark">
-          Next tip <ChevronRight size={14} />
+        <button onClick={() => step(1)} className="flex h-11 items-center gap-1 rounded-full bg-white/70 px-4 text-sm font-semibold text-sage-dark">
+          Next tip <ChevronRight size={16} />
         </button>
       </div>
-      <div className="mt-2 text-center text-[11px] text-sage-dark/60">
+      <div className="mt-2 text-center text-[11px] text-sage-dark">
         Tip {idx + 1} of {tips.length} · for {goals.length > 1 ? 'your goals' : GOALS[goal].label.toLowerCase()}
       </div>
     </div>

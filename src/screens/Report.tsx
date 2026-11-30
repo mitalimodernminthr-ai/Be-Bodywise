@@ -1,8 +1,7 @@
 import confetti from 'canvas-confetti';
-import { toPng } from 'html-to-image';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Download, Lock, RefreshCw, Sparkles } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Line, LineChart, ResponsiveContainer, YAxis } from 'recharts';
 import { Button, CountUp, Disclaimer, ProductArt, Sheet } from '../components/ui';
 import { GOALS, PRODUCTS } from '../data/products';
@@ -27,6 +26,8 @@ export default function Report({ onNext }: { onNext: () => void }) {
     if (!cardRef.current) return;
     setSaving(true);
     try {
+      // Loaded only when needed, so the Report opens faster.
+      const { toPng } = await import('html-to-image');
       const opts = { pixelRatio: 2, backgroundColor: '#FFF8F3', cacheBust: true };
       let url: string;
       try {
@@ -53,17 +54,16 @@ export default function Report({ onNext }: { onNext: () => void }) {
         <h1 className="text-[28px] leading-tight">Your progress report</h1>
       </div>
 
-      <BottleCountdown daysLeft={b.daysLeft} pct={b.pctLeft} endDate={b.endDate} used={b.used} total={b.total} container={`${PRODUCTS[b.id].short}`} />
-      {bottles.length > 1 && (
-        <div className="card divide-y divide-plum/5 px-4 py-1">
-          {bottles.map((x) => (
-            <div key={x.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-              <span className="min-w-0 truncate">{PRODUCTS[x.id].short}</span>
-              <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${x.daysLeft <= 7 ? 'bg-peach/60' : 'bg-sage/60'}`}>~{x.daysLeft} days left</span>
-            </div>
+      {/* One countdown per product, the one running out soonest first */}
+      <div className="space-y-3">
+        {[...bottles]
+          .sort((x, y) => x.daysLeft - y.daysLeft)
+          .map((x, k) => (
+            <motion.div key={x.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: k * 0.07 }}>
+              <BottleCountdown daysLeft={x.daysLeft} pct={x.pctLeft} endDate={x.endDate} used={x.used} total={x.total} name={PRODUCTS[x.id].short} container={PRODUCTS[x.id].container} />
+            </motion.div>
           ))}
-        </div>
-      )}
+      </div>
 
       {unlocked ? (
         <>
@@ -86,7 +86,7 @@ export default function Report({ onNext }: { onNext: () => void }) {
             </Button>
             <div className="grid grid-cols-2 gap-3">
               <Button variant="outline" onClick={onNext}>
-                <Sparkles size={16} className="text-[#B5657A]" /> What’s next
+                <Sparkles size={16} className="text-[#9E4A63]" /> What’s next
               </Button>
               <Button variant="outline" onClick={download} disabled={saving}>
                 <Download size={16} /> {saving ? 'Saving…' : 'Download'}
@@ -106,19 +106,20 @@ export default function Report({ onNext }: { onNext: () => void }) {
   );
 }
 
-function BottleCountdown({ daysLeft, pct, endDate, used, total, container }: { daysLeft: number; pct: number; endDate: string; used: number; total: number; container: string }) {
+function BottleCountdown({ daysLeft, pct, endDate, used, total, name, container }: { daysLeft: number; pct: number; endDate: string; used: number; total: number; name: string; container: string }) {
   const low = daysLeft <= 7;
+  const clipId = `bottle-${useId().replace(/:/g, '')}`;
   return (
     <div className={`card flex items-center gap-4 overflow-hidden p-4 ${low ? 'ring-2 ring-peach' : ''}`}>
       <div className="relative h-24 w-14 shrink-0">
         <svg viewBox="0 0 56 96" className="absolute inset-0 h-full w-full">
           <defs>
-            <clipPath id="bottleClip">
+            <clipPath id={clipId}>
               <path d="M20 4h16v12l8 10v62a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6V26l8-10z" />
             </clipPath>
           </defs>
           <path d="M20 4h16v12l8 10v62a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6V26l8-10z" fill="#FFF" stroke="#5B2A4A" strokeOpacity=".25" strokeWidth="2" />
-          <g clipPath="url(#bottleClip)">
+          <g clipPath={`url(#${clipId})`}>
             <motion.rect
               x="0"
               width="56"
@@ -140,12 +141,16 @@ function BottleCountdown({ daysLeft, pct, endDate, used, total, container }: { d
         </svg>
       </div>
       <div className="flex-1">
-        <div className="text-sm text-plum/60">{container} runs out in</div>
+        <div className="flex flex-wrap items-center gap-x-2 text-sm">
+          <span className="font-semibold">{name}</span>
+          {low && <span className="rounded-full bg-peach/70 px-2 py-0.5 text-[11px] font-semibold">Running low</span>}
+        </div>
+        <div className="text-xs text-plum/75">This {container} runs out in</div>
         <div className="font-serif text-[34px] leading-none">
           ~<CountUp to={daysLeft} /> <span className="text-lg">{daysLeft === 1 ? 'day' : 'days'}</span>
         </div>
-        <div className="mt-1 text-xs text-plum/55">
-          Around {prettyDate(endDate, { day: 'numeric', month: 'long' })} · {used} of ~{total} uses so far, based on your real usage.
+        <div className="mt-1 text-xs text-plum/75">
+          Around {prettyDate(endDate, { day: 'numeric', month: 'long' })} · {used} of ~{total} uses so far, based on how often you use it.
         </div>
       </div>
     </div>
@@ -174,10 +179,10 @@ function LockedReport({ daysLeft, onNext, container }: { daysLeft: number; onNex
             <Lock size={22} />
           </motion.div>
           <div className="font-serif text-xl">Unlocks in ~{Math.max(1, daysLeft - 7)} days</div>
-          <p className="mx-auto mt-1 max-w-[260px] text-sm text-plum/65">
+          <p className="mx-auto mt-1 max-w-[260px] text-sm text-plum/75">
             When your {container} has about a week left, your full progress report unlocks — so you can decide what’s next with proof, not guesswork.
           </p>
-          <button onClick={onNext} className="mt-3 text-sm font-semibold text-[#B5657A] underline underline-offset-4">
+          <button onClick={onNext} className="mt-3 text-sm font-semibold text-[#9E4A63] underline underline-offset-4">
             Peek at what’s next
           </button>
         </div>
@@ -195,9 +200,6 @@ function ReportCard({ innerRef }: { innerRef: React.RefObject<HTMLDivElement> })
   const t = totals(state);
   const streak = streakInfo(state);
   const best = streak.unit === 'day' ? Math.max(streak.value, bestStreak(state.logs)) : streak.value;
-  const photos = state.checkins.filter((c) => c.photo);
-  const first = photos[0];
-  const latest = photos[photos.length - 1];
   const ratings = state.checkins.map((c) => ({ w: c.week, r: c.rating }));
   const firstR = ratings[0]?.r;
   const lastR = ratings[ratings.length - 1]?.r;
@@ -223,7 +225,7 @@ function ReportCard({ innerRef }: { innerRef: React.RefObject<HTMLDivElement> })
           </div>
           <div>
             <div className="text-[10px] uppercase tracking-[0.2em] text-cream/70">My Bodywise Progress Report</div>
-            <div className="font-serif text-xl leading-tight">{routine.length > 1 ? routine.map((r) => PRODUCTS[r.id].short).join(' + ') : plan.product.short}</div>
+            <div className={`font-serif leading-tight ${routine.length > 1 ? 'text-base' : 'text-xl'}`}>{routine.length > 1 ? routine.map((r) => PRODUCTS[r.id].short).join(' + ') : plan.product.short}</div>
             <div className="text-xs text-cream/70">{goalsOf(p).map((g) => `${GOALS[g].emoji} ${GOALS[g].label}`).join(' · ')}</div>
           </div>
         </div>
@@ -241,33 +243,19 @@ function ReportCard({ innerRef }: { innerRef: React.RefObject<HTMLDivElement> })
               <div className="font-serif text-2xl">
                 <CountUp to={x.v} suffix={x.s ?? ''} />
               </div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-plum/55">{x.l}</div>
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-plum/75">{x.l}</div>
             </div>
           ))}
         </div>
 
-        {first && latest && first !== latest ? (
-          <div className="grid grid-cols-2 gap-2">
-            {[first, latest].map((c, i) => (
-              <div key={c.week} className="relative overflow-hidden rounded-2xl">
-                <img src={c.photo} alt={`Week ${c.week}`} className="aspect-square w-full object-cover" />
-                <span className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold ${i === 0 ? 'bg-plum/80 text-cream' : 'bg-white/90 text-plum'}`}>
-                  {i === 0 ? `Before · W${c.week}` : `Now · W${c.week}`}
-                </span>
-              </div>
-            ))}
-          </div>
-        ) : plan.product.photoHint !== null ? (
-          <div className="rounded-2xl bg-blush/40 p-3 text-center text-xs text-plum/60">Add photos in Progress to see before / now here.</div>
-        ) : null}
 
         {ratings.length >= 2 && (
           <div className="rounded-2xl bg-white p-3 shadow-card">
             <div className="flex items-center justify-between">
-              <div className="text-xs font-semibold text-plum/60">Your self-rating{goalsOf(p).length > 1 ? ` · ${GOALS[p.goalId].label}` : ''}</div>
+              <div className="text-xs font-semibold text-plum/75">Your self-rating{goalsOf(p).length > 1 ? ` · ${GOALS[p.goalId].label}` : ''}</div>
               <div className="font-serif text-lg">
                 {firstR} <ArrowRight size={14} className="inline" /> {lastR}
-                <span className="text-xs text-plum/50">/5</span>
+                <span className="text-xs text-plum/75">/5</span>
               </div>
             </div>
             <div className="h-14">
@@ -287,12 +275,12 @@ function ReportCard({ innerRef }: { innerRef: React.RefObject<HTMLDivElement> })
                     if (rs.length < 2) return null;
                     return (
                       <div key={g} className="flex items-center justify-between text-xs">
-                        <span className="text-plum/60">
+                        <span className="text-plum/75">
                           {GOALS[g].emoji} {GOALS[g].label}
                         </span>
                         <span className="font-serif text-sm">
                           {rs[0]} <ArrowRight size={11} className="inline" /> {rs[rs.length - 1]}
-                          <span className="text-[10px] text-plum/50">/5</span>
+                          <span className="text-[10px] text-plum/75">/5</span>
                         </span>
                       </div>
                     );
@@ -305,15 +293,15 @@ function ReportCard({ innerRef }: { innerRef: React.RefObject<HTMLDivElement> })
         <div className="grid grid-cols-3 gap-2 text-center text-xs">
           <div className="rounded-2xl bg-sage/50 p-2.5">
             <div className="font-serif text-lg">{sleeps.length ? (sleeps.reduce((a, b) => a + b, 0) / sleeps.length).toFixed(1) : '–'}h</div>
-            <div className="text-plum/60">avg sleep</div>
+            <div className="text-plum/75">avg sleep</div>
           </div>
           <div className="rounded-2xl bg-[#DCEBF2] p-2.5">
             <div className="font-serif text-lg">{waters.length ? (waters.reduce((a, b) => a + b, 0) / waters.length).toFixed(1) : '–'}</div>
-            <div className="text-plum/60">glasses/day</div>
+            <div className="text-plum/75">glasses/day</div>
           </div>
           <div className="rounded-2xl bg-blush/50 p-2.5">
             <div className="font-serif text-lg">{checkinDays}</div>
-            <div className="text-plum/60">check-ins</div>
+            <div className="text-plum/75">check-ins</div>
           </div>
         </div>
 
@@ -329,7 +317,7 @@ function ReportCard({ innerRef }: { innerRef: React.RefObject<HTMLDivElement> })
           <p className="text-sm leading-relaxed">{position}</p>
         </div>
 
-        <p className="text-center text-[10px] text-plum/45">
+        <p className="text-center text-[10px] text-plum/75">
           Bodywise Journey · Typical ranges, results vary · Not medical advice
         </p>
       </div>
@@ -370,10 +358,10 @@ function ReorderSuccess({ productName, onDone }: { productName: string; onDone: 
               🌿
             </motion.div>
             <h3 className="text-2xl">Your journey continues!</h3>
-            <p className="mx-auto mt-2 max-w-[280px] text-sm text-plum/70">
-              Your {productName} refill is on its way. Your streak, photos and timeline carry on — no fresh start needed.
+            <p className="mx-auto mt-2 max-w-[280px] text-sm text-plum/75">
+              Your {productName} refill is on its way. Your streak, ratings and timeline carry on — no fresh start needed.
             </p>
-            <p className="mt-3 text-[11px] text-plum/45">Demo only — no real order was placed.</p>
+            <p className="mt-3 text-[11px] text-plum/75">Demo only — no real order was placed.</p>
             <Button full className="mt-5" onClick={onDone}>
               Back to my report
             </Button>

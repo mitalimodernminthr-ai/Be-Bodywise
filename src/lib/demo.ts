@@ -14,24 +14,6 @@ function rng(seed: number) {
   };
 }
 
-/** An abstract placeholder "photo" — not a real person, clearly marked as sample. */
-export function samplePhoto(week: number): string {
-  const patch = Math.max(0.08, 0.62 - week * 0.065);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
-<defs>
-<radialGradient id="bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#FBEDE6"/><stop offset="1" stop-color="#EBCFC2"/></radialGradient>
-<radialGradient id="skin" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#E8B99E"/><stop offset="1" stop-color="#D49F82"/></radialGradient>
-<radialGradient id="patch" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7A4B38" stop-opacity="${patch}"/><stop offset="1" stop-color="#7A4B38" stop-opacity="0"/></radialGradient>
-</defs>
-<rect width="600" height="600" fill="url(#bg)"/>
-<ellipse cx="300" cy="320" rx="210" ry="240" fill="url(#skin)"/>
-<ellipse cx="300" cy="300" rx="130" ry="95" fill="url(#patch)"/>
-<rect x="175" y="530" width="250" height="44" rx="22" fill="#5B2A4A" opacity="0.85"/>
-<text x="300" y="559" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">SAMPLE · Week ${week}</text>
-</svg>`;
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-}
-
 export function buildDemoState(presetId = 'underarm'): AppState {
   const preset = DEMO_PRESETS.find((d) => d.id === presetId) ?? DEMO_PRESETS[0];
   const ids = preset.products;
@@ -89,7 +71,6 @@ export function buildDemoState(presetId = 'underarm'): AppState {
     rating,
     ratings: Object.fromEntries(goalIds.map((g, k) => [g, k === 0 ? rating : extra[(k - 1) % extra.length][week]])),
     date: addDays(startDate, Math.max(0, week * 7 - 1)),
-    photo: PRODUCTS[ids[0]].photoHint !== null && (week % 2 === 0 || week === 7) ? samplePhoto(week) : undefined,
     sample: true,
   }));
 

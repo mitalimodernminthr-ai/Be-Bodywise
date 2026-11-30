@@ -223,13 +223,13 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
                           ))}
                         </div>
                       ) : (
-                        <p className="text-xs text-plum/55">Products for this goal are listed above.</p>
+                        <p className="text-xs text-plum/75">Products for this goal are listed above.</p>
                       )}
                     </div>
                   ))}
                 </div>
                 {!showAll ? (
-                  <button onClick={() => setShowAll(true)} className="mt-4 flex items-center gap-1.5 text-sm font-semibold text-[#B5657A]">
+                  <button onClick={() => setShowAll(true)} className="mt-4 flex items-center gap-1.5 text-sm font-semibold text-[#9E4A63]">
                     <Plus size={15} /> I use something else from Bodywise
                   </button>
                 ) : (
@@ -268,12 +268,12 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
                   className="overflow-hidden rounded-3xl bg-gradient-to-br from-blush to-peach/70 p-6 shadow-soft"
                 >
                   <div className="text-5xl">{SKIN_TYPES[skinType].emoji}</div>
-                  <div className="label mt-4 text-plum/60">Your skin seems</div>
+                  <div className="label mt-4 text-plum/75">Your skin seems</div>
                   <div className="font-serif text-4xl">{SKIN_TYPES[skinType].label}</div>
                   <p className="mt-3 text-[15px] leading-relaxed text-plum/80">{SKIN_TYPES[skinType].blurb}</p>
                   <div className="mt-4 rounded-2xl bg-white/60 p-3 text-sm leading-relaxed">💡 {SKIN_TYPES[skinType].timelineNote}</div>
                 </motion.div>
-                <p className="mt-3 text-center text-xs text-plum/50">A quick guide from 3 questions — not a diagnosis.</p>
+                <p className="mt-3 text-center text-xs text-plum/75">A quick guide from 3 questions — not a diagnosis.</p>
               </>
             )}
 
@@ -335,7 +335,7 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
                       className="w-full rounded-xl bg-cream px-3 py-2.5 text-base font-medium outline-none ring-1 ring-plum/10 focus:ring-plum/40"
                     />
                     {diffDays(startDate, todayKey()) > 0 && (
-                      <p className="mt-2 text-xs text-plum/60">You’ll start on day {diffDays(startDate, todayKey()) + 1}. Past days will show as not logged — that’s fine.</p>
+                      <p className="mt-2 text-xs text-plum/75">You’ll start on day {diffDays(startDate, todayKey()) + 1}. Past days will show as not logged — that’s fine.</p>
                     )}
                   </label>
                   {picked.map((id) => {
@@ -365,14 +365,14 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
                             </Chip>
                           ))}
                         </div>
-                        <p className="mt-2.5 text-xs text-plum/60">
+                        <p className="mt-2.5 text-xs text-plum/75">
                           🧴 Should last until about <b>{prettyDate(est.end, { day: 'numeric', month: 'long' })}</b> (~{est.days} days)
                           {prod.perWeek < 7 ? ` at ${prod.perWeek}× a week` : ''}.
                         </p>
                       </div>
                     );
                   })}
-                  <p className="text-center text-xs text-plum/50">We’ll update these from your real usage.</p>
+                  <p className="text-center text-xs text-plum/75">We’ll update these from your real usage.</p>
                 </div>
               </>
             )}
@@ -410,14 +410,14 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
       <Sheet open={popup && !!goalId} onClose={() => setPopup(false)} title="Suggested for you">
         {goalId && (
           <>
-            <p className="mb-3 text-sm text-plum/65">Bodywise products made for your goals. Next, you’ll tick the ones you use.</p>
+            <p className="mb-3 text-sm text-plum/75">Bodywise products made for your goals. Next, you’ll tick the ones you use.</p>
             {byGoal.map(({ goal, products }) => (
             <div key={goal} className="mb-4">
             <div className="label mb-2">
               {GOALS[goal].emoji} {GOALS[goal].label}
             </div>
             <div className="space-y-2.5">
-              {products.length === 0 && <p className="text-xs text-plum/55">Covered by the products above.</p>}
+              {products.length === 0 && <p className="text-xs text-plum/75">Covered by the products above.</p>}
               {products.map((p, k) => (
                 <motion.div
                   key={p.id}
@@ -431,7 +431,7 @@ export default function Onboarding({ onExit, initialProduct }: { onExit: () => v
                   </div>
                   <div className="min-w-0">
                     <div className="text-sm font-semibold leading-snug">{p.name}</div>
-                    <div className="text-xs text-plum/60">{p.oneLiner}</div>
+                    <div className="text-xs text-plum/75">{p.oneLiner}</div>
                   </div>
                 </motion.div>
               ))}
@@ -470,7 +470,7 @@ function PickRow({ id, on, onToggle }: { id: ProductId; on: boolean; onToggle: (
       </div>
       <div className="min-w-0 flex-1">
         <div className="text-sm font-semibold leading-snug">{p.name}</div>
-        <div className={`text-xs ${on ? 'text-cream/70' : 'text-plum/55'}`}>{p.oneLiner}</div>
+        <div className={`text-xs ${on ? 'text-cream/70' : 'text-plum/75'}`}>{p.oneLiner}</div>
       </div>
       <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 ${on ? 'border-peach bg-peach text-plum' : 'border-plum/20'}`}>
         {on && <Check size={16} strokeWidth={3} />}
@@ -496,7 +496,7 @@ function Q({ eyebrow, title, sub }: { eyebrow: string; title: string; sub?: stri
     <div className="mb-5">
       <div className="label mb-2">{eyebrow}</div>
       <h1 className="text-[28px] leading-tight">{title}</h1>
-      {sub && <p className="mt-2 text-[15px] text-plum/65">{sub}</p>}
+      {sub && <p className="mt-2 text-[15px] text-plum/75">{sub}</p>}
     </div>
   );
 }
@@ -541,7 +541,7 @@ function Choice<T extends string>({
             <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-blush/50 text-2xl">{o.e}</div>
             <div>
               <div className="font-semibold">{o.l}</div>
-              <div className={`text-sm ${value === o.v ? 'text-cream/70' : 'text-plum/60'}`}>{o.d}</div>
+              <div className={`text-sm ${value === o.v ? 'text-cream/70' : 'text-plum/75'}`}>{o.d}</div>
             </div>
           </TapCard>
         ))}
@@ -575,7 +575,7 @@ function ReadyCard({ picked, goalIds, skinType, startDate }: { picked: ProductId
         transition={{ delay: 0.3, type: 'spring', stiffness: 120, damping: 16 }}
         className="mt-6 overflow-hidden rounded-3xl bg-plum p-5 text-cream shadow-soft"
       >
-        <div className="text-xs uppercase tracking-widest text-cream/60">Your routine</div>
+        <div className="text-xs uppercase tracking-widest text-cream/75">Your routine</div>
         <div className="mt-2 space-y-2">
           {picked.map((id) => {
             const p = PRODUCTS[id];
@@ -586,7 +586,7 @@ function ReadyCard({ picked, goalIds, skinType, startDate }: { picked: ProductId
                 </div>
                 <div className="min-w-0">
                   <div className="text-sm font-semibold leading-snug">{p.short}</div>
-                  <div className="text-xs text-cream/65">{p.perWeek >= 7 ? 'Every day' : `${p.perWeek}× a week`}</div>
+                  <div className="text-xs text-cream/75">{p.perWeek >= 7 ? 'Every day' : `${p.perWeek}× a week`}</div>
                 </div>
               </div>
             );
@@ -595,7 +595,7 @@ function ReadyCard({ picked, goalIds, skinType, startDate }: { picked: ProductId
         <div className="mt-3 divide-y divide-white/10">
           {rows.map((r, k) => (
             <motion.div key={r.k} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 + k * 0.08 }} className="flex justify-between gap-4 py-2.5 text-sm">
-              <span className="text-cream/60">{r.k}</span>
+              <span className="text-cream/75">{r.k}</span>
               <span className="text-right font-medium">{r.v}</span>
             </motion.div>
           ))}
@@ -606,7 +606,7 @@ function ReadyCard({ picked, goalIds, skinType, startDate }: { picked: ProductId
           ℹ️ {n}
         </div>
       ))}
-      <p className="mt-4 text-center text-xs text-plum/50">Typical ranges based on how these ingredients work. Results vary.</p>
+      <p className="mt-4 text-center text-xs text-plum/75">Typical ranges based on how these ingredients work. Results vary.</p>
     </div>
   );
 }

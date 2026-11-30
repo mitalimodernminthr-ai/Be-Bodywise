@@ -77,7 +77,7 @@ export function Pills<T extends string | number>({
         <button
           key={String(o.value)}
           onClick={() => onChange(o.value)}
-          className={`relative flex-1 rounded-xl px-2 py-2 text-sm font-medium transition-colors ${value === o.value ? 'text-cream' : 'text-plum/70'}`}
+          className={`relative flex-1 rounded-xl px-2 py-2 text-sm font-medium transition-colors ${value === o.value ? 'text-cream' : 'text-plum/75'}`}
         >
           {value === o.value && (
             <motion.span key={`${layoutId}-${String(o.value)}`} initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 30 }} className="absolute inset-0 rounded-xl bg-plum" />
@@ -178,7 +178,7 @@ export function ToastHost() {
 // Misc
 // ---------------------------------------------------------------------
 export function Disclaimer() {
-  return <p className="mt-6 px-2 text-center text-[11px] leading-relaxed text-plum/50">{DISCLAIMER}</p>;
+  return <p className="mt-6 px-2 text-center text-[11px] leading-relaxed text-plum/75">{DISCLAIMER}</p>;
 }
 
 export function SectionTitle({ eyebrow, title, right }: { eyebrow?: string; title: ReactNode; right?: ReactNode }) {

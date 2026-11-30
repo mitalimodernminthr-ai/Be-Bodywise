@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { BarChart3, CalendarHeart, FileHeart, Route, Settings, X } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import Tour from './components/Tour';
 import { ToastHost } from './components/ui';
 import { useStore } from './lib/store';
 import About from './screens/About';
@@ -28,7 +29,7 @@ const TABS: { id: Tab; label: string; icon: typeof CalendarHeart }[] = [
 ];
 
 export default function App() {
-  const { state } = useStore();
+  const { state, patch } = useStore();
   const [onboarding, setOnboarding] = useState(false);
   const [startWith, setStartWith] = useState<ProductId | undefined>();
   const [tab, setTab] = useState<Tab>('today');
@@ -130,6 +131,20 @@ export default function App() {
         </AnimatePresence>
       </div>
       {showChrome && <TabBar tab={tab} setTab={setTab} />}
+      {showChrome && state.isDemo && !state.tourDone && tab === 'today' && (
+        <Tour
+          steps={[
+            { target: 'log', title: 'Log your day here', body: 'One tap after you use your products. Your streak grows and the ring fills up for the week.' },
+            { target: 'tab-journey', title: 'See what to expect', body: 'A week-by-week timeline for each product, plus an honest “Is this normal?” checker.' },
+            { target: 'tab-report', title: 'Your refill-moment report', body: 'When a product is about to run out, see your proof — ratings, streaks and consistency — before you decide.' },
+          ]}
+          onSkip={() => patch({ tourDone: true })}
+          onFinish={() => {
+            patch({ tourDone: true });
+            setTab('report');
+          }}
+        />
+      )}
       <div id="sheet-root" className="pointer-events-none absolute inset-0 z-40" />
     </PhoneFrame>
   );
@@ -201,6 +216,7 @@ function TabBar({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
           return (
             <motion.button
               key={id}
+              data-tour={`tab-${id}`}
               whileTap={{ scale: 0.9 }}
               onClick={() => setTab(id)}
               className="relative flex flex-1 flex-col items-center gap-0.5 rounded-[20px] py-2"
@@ -209,8 +225,8 @@ function TabBar({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
               {active && (
                 <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-[20px] bg-blush/70" transition={{ type: 'spring', stiffness: 500, damping: 35 }} />
               )}
-              <Icon size={20} className={`relative transition-colors ${active ? 'text-plum' : 'text-plum/45'}`} strokeWidth={active ? 2.4 : 2} />
-              <span className={`relative text-[11px] font-semibold ${active ? 'text-plum' : 'text-plum/45'}`}>{label}</span>
+              <Icon size={20} className={`relative transition-colors ${active ? 'text-plum' : 'text-plum/75'}`} strokeWidth={active ? 2.4 : 2} />
+              <span className={`relative text-[11px] font-semibold ${active ? 'text-plum' : 'text-plum/75'}`}>{label}</span>
             </motion.button>
           );
         })}

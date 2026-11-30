@@ -48,7 +48,6 @@ export interface WeekCheckin {
   week: number; // 0 = baseline
   rating: number; // 1–5, for the main goal
   ratings?: Partial<Record<GoalId, number>>; // one rating per goal
-  photo?: string; // base64 data URL
   date: string;
   sample?: boolean;
 }
@@ -63,6 +62,7 @@ export interface AppState {
   reorders: number;
   refills?: Partial<Record<ProductId, number>>; // mock refills per product
   celebrated: number[]; // streak milestones already celebrated
+  tourDone?: boolean; // the 3-step demo tour has been seen
 }
 
 export const EMPTY_STATE: AppState = {

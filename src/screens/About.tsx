@@ -19,13 +19,13 @@ export default function About({ onBack, onRoutine }: { onBack: () => void; onRou
       </motion.button>
 
       <div className="label mb-1">Bodywise Journey</div>
-      <h1 className="text-[32px] leading-tight">Settings</h1>
+      <h1 className="text-[28px] leading-tight">Settings</h1>
       <p className="mt-2 text-[15px] leading-relaxed text-plum/75">Know what to expect, stay consistent, and see your own progress.</p>
 
       <div className="mt-6 space-y-2">
         {[
           { i: Timer, t: 'Know what to expect', d: 'An honest, week-by-week timeline for your product, goal and skin.' },
-          { i: Eye, t: 'See your progress', d: 'Your own photos and ratings — no fake AI analysis.' },
+          { i: Eye, t: 'See your progress', d: 'Your own weekly ratings and streaks — no fake AI analysis.' },
           { i: HeartHandshake, t: 'Feel good daily', d: 'Tiny wellness check-ins linked to your skin goal.' },
         ].map(({ i: Icon, t, d }) => (
           <div key={t} className="card flex items-start gap-3 p-4">
@@ -34,7 +34,7 @@ export default function About({ onBack, onRoutine }: { onBack: () => void; onRou
             </div>
             <div>
               <div className="font-semibold">{t}</div>
-              <div className="text-sm text-plum/65">{d}</div>
+              <div className="text-sm text-plum/75">{d}</div>
             </div>
           </div>
         ))}
@@ -63,7 +63,7 @@ export default function About({ onBack, onRoutine }: { onBack: () => void; onRou
       )}
 
       <div className="mt-6 rounded-2xl bg-plum/[0.04] p-4 text-sm leading-relaxed text-plum/75">
-        🔒 <b>Your privacy:</b> no login, no server. Everything — including photos — is stored only in this browser on this device.
+        🔒 <b>Your privacy:</b> no login, no server. Everything is stored only in this browser on this device.
       </div>
 
       <div className="mt-6">
@@ -71,7 +71,7 @@ export default function About({ onBack, onRoutine }: { onBack: () => void; onRou
           {confirm ? (
             <motion.div key="c" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-2xl bg-[#F9E0DD] p-4">
               <div className="font-semibold text-alert">Delete everything?</div>
-              <p className="mt-1 text-sm text-[#7A2A24]">Your logs, photos and plan will be removed from this device. This can’t be undone.</p>
+              <p className="mt-1 text-sm text-[#7A2A24]">Your logs, check-ins and plan will be removed from this device. This can’t be undone.</p>
               <div className="mt-3 flex gap-2">
                 <Button variant="outline" className="flex-1" onClick={() => setConfirm(false)}>
                   Keep my data
@@ -98,10 +98,10 @@ export default function About({ onBack, onRoutine }: { onBack: () => void; onRou
         </AnimatePresence>
       </div>
 
-      <p className="mt-6 text-center text-[11px] text-plum/45">
+      <p className="mt-6 text-center text-[11px] text-plum/75">
         An independent concept built for the Mosaic Wellness Builder Challenge. Not an official Bodywise app. Not medical advice.
       </p>
-      <p className="mt-2 text-center text-[11px] text-plum/35">App version 3.4</p>
+      <p className="mt-2 text-center text-[11px] text-plum/75">App version 4.0</p>
     </div>
   );
 }

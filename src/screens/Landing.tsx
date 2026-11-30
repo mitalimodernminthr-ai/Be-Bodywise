@@ -15,7 +15,7 @@ const CHIPS = [
 ];
 
 export default function Landing({ onStart, onExplore }: { onStart: () => void; onExplore: () => void }) {
-  const { loadDemo, notify } = useStore();
+  const { loadDemo } = useStore();
   const [demoOpen, setDemoOpen] = useState(false);
 
   return (
@@ -46,7 +46,7 @@ export default function Landing({ onStart, onExplore }: { onStart: () => void; o
           {HEADLINE.map((w, i) => (
             <motion.span
               key={i}
-              className={`mr-[0.25em] inline-block ${w.startsWith('glow') ? 'italic text-[#B5657A]' : ''}`}
+              className={`mr-[0.25em] inline-block ${w.startsWith('glow') ? 'italic text-[#9E4A63]' : ''}`}
               initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
               animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               transition={{ delay: 0.15 + i * 0.07, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
@@ -68,7 +68,7 @@ export default function Landing({ onStart, onExplore }: { onStart: () => void; o
               transition={{ delay: 0.95 + i * 0.1, type: 'spring', stiffness: 400, damping: 20 }}
               className="chip bg-white/80 text-plum shadow-card"
             >
-              <Icon size={14} className="text-[#B5657A]" /> {text}
+              <Icon size={14} className="text-[#9E4A63]" /> {text}
             </motion.span>
           ))}
         </div>
@@ -89,18 +89,18 @@ export default function Landing({ onStart, onExplore }: { onStart: () => void; o
           className="py-4 text-base"
           onClick={() => setDemoOpen(true)}
         >
-          <Sparkles size={18} className="text-[#B5657A]" /> Try the demo
+          <Sparkles size={18} className="text-[#9E4A63]" /> Try the demo
         </Button>
         <div className="flex items-center justify-center gap-5 pt-2">
-          <button onClick={onExplore} className="text-sm font-medium text-plum/70 underline decoration-peach decoration-2 underline-offset-4">
+          <button onClick={onExplore} className="text-sm font-medium text-plum/75 underline decoration-peach decoration-2 underline-offset-4">
             Explore all products
           </button>
         </div>
-        <p className="pt-2 text-center text-[11px] text-plum/45">No login. Everything stays on your phone.</p>
+        <p className="pt-2 text-center text-[11px] text-plum/75">No login. Everything stays on your phone.</p>
       </motion.div>
 
       <Sheet open={demoOpen} onClose={() => setDemoOpen(false)} title="Which demo?">
-        <p className="mb-3 text-sm text-plum/65">Each one loads 8 weeks of clearly-labelled sample data. You can reset anytime.</p>
+        <p className="mb-3 text-sm text-plum/75">Each one loads 8 weeks of clearly-labelled sample data. You can reset anytime.</p>
         <div className="space-y-2.5">
           {DEMO_PRESETS.map((d, k) => (
             <motion.button
@@ -111,17 +111,17 @@ export default function Landing({ onStart, onExplore }: { onStart: () => void; o
               whileTap={{ scale: 0.97 }}
               onClick={() => {
                 setDemoOpen(false);
+                // No toast here: the guided tour starts right away and the "sample data" strip stays visible.
                 loadDemo(d.id);
-                notify(`Sample data loaded — ${d.label.toLowerCase()} demo.`);
               }}
               className="flex w-full items-center gap-3 rounded-2xl bg-white p-3 text-left shadow-card ring-1 ring-plum/5"
             >
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-blush/60 text-2xl">{d.emoji}</span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{d.label}</span>
-                <span className="block text-xs text-plum/60">{d.blurb}</span>
+                <span className="block text-xs text-plum/75">{d.blurb}</span>
               </span>
-              <ArrowRight size={16} className="text-plum/40" />
+              <ArrowRight size={16} className="text-plum/75" />
             </motion.button>
           ))}
         </div>

@@ -27,7 +27,7 @@ export type GoalId =
 
 export type SkinType = 'dry' | 'oily' | 'combination' | 'sensitive' | 'acne';
 export type Shape = 'rollon' | 'tube' | 'pump' | 'jar' | 'bottle' | 'dropper' | 'gummies' | 'capsules' | 'stick';
-/** What the "Is this normal?" checker and the photo check-in are tuned for. */
+/** What the "Is this normal?" checker is tuned for. */
 export type Kind = 'skin' | 'scalp' | 'supplement';
 export type SymptomId =
   | 'tingling' | 'dryness' | 'redness' | 'itching' | 'darkening' | 'nochange'
@@ -88,8 +88,6 @@ export interface Product {
   phases: Phase[];
   pairsWith: ProductId;
   pairWhy: string;
-  /** Hint shown on the photo check-in. null = photos don't make sense, rating only. */
-  photoHint: string | null;
   note?: string; // extra honest note shown on the product
 }
 
@@ -148,7 +146,7 @@ const T = {
   acidLeaveOn: (area: string): Phase[] => [
     { from: 1, to: 2, title: 'Getting started', expected: `No visible change yet — totally normal. The acids are starting to loosen dead skin on your ${area}, but one full skin cycle takes about 28 days.`, normal: ['Mild tingling for a few seconds', 'Slight dryness the first few days'], notNormal: ['Burning that doesn’t fade', 'Rash or swelling', 'Freshly shaved skin stinging badly'] },
     { from: 3, to: 5, title: 'Turnover begins', expected: 'You’ve been through roughly one skin cycle. Texture may feel smoother. Tone changes are usually still subtle — this is where many people give up too early.', normal: ['Smoother feel', 'Tingling getting milder'], notNormal: ['Persistent redness', 'Itchy rash', 'Peeling that hurts'] },
-    { from: 6, to: 9, title: 'Visible shifts', expected: 'Many people first notice the area looking a little brighter or more even around now — especially if they’ve been consistent. Photos help, because daily changes are hard to see in a mirror.', normal: ['Gradual lightening of patchy areas', 'Less odour build-up'], notNormal: ['Darkening alongside irritation', 'Any burning'] },
+    { from: 6, to: 9, title: 'Visible shifts', expected: 'Many people first notice the area looking a little brighter or more even around now — especially if they’ve been consistent. Your weekly rating helps here, because daily changes are hard to notice.', normal: ['Gradual lightening of patchy areas', 'Less odour build-up'], notNormal: ['Darkening alongside irritation', 'Any burning'] },
     { from: 10, to: 12, title: 'Settling in', expected: 'The bigger tone changes usually show up around here. Results build with consistency — this is the stretch where repeat buyers say they finally “saw it”.', normal: ['Steady, gradual improvement', 'Some weeks look the same as last — that’s fine'], notNormal: ['New irritation after weeks of no issues'] },
   ],
   salicylicWash: (): Phase[] => [
@@ -175,12 +173,12 @@ const T = {
   faceTone: (): Phase[] => [
     { from: 1, to: 3, title: 'Settling in', expected: 'Skin may look a little fresher, but spots and uneven tone don’t change this fast. Patch-test and use sunscreen in the day.', normal: ['Slight tingle', 'Skin feels smoother'], notNormal: ['Burning', 'Rash or swelling'] },
     { from: 4, to: 7, title: 'First cycle done', expected: 'After about one skin cycle, some people notice a slightly brighter look. Dark spots usually take longer.', normal: ['Brighter look', 'Smoother texture'], notNormal: ['Persistent redness', 'New breakouts that hurt'] },
-    { from: 8, to: 12, title: 'Visible evening', expected: 'Spots and patches typically look softer in this window — as long as sunscreen is protecting your progress.', normal: ['Gradual fading', 'More even photos'], notNormal: ['Darkening with irritation'] },
+    { from: 8, to: 12, title: 'Visible evening', expected: 'Spots and patches typically look softer in this window — as long as sunscreen is protecting your progress.', normal: ['Gradual fading', 'A more even look'], notNormal: ['Darkening with irritation'] },
   ],
   wrinkle: (): Phase[] => [
     { from: 1, to: 4, title: 'Hydration first', expected: 'Skin can look plumper and smoother quickly — that’s hydration. Real changes in fine lines take months, not weeks.', normal: ['Plumper look', 'Mild dryness if it’s an active serum'], notNormal: ['Burning', 'Peeling that hurts', 'Rash'] },
     { from: 5, to: 10, title: 'Texture improving', expected: 'Texture usually looks a little smoother and more even. Lines may not look different yet — that’s normal.', normal: ['Smoother texture'], notNormal: ['Ongoing irritation'] },
-    { from: 11, to: 16, title: 'Softer lines', expected: 'This is the window where fine lines typically look softer — especially with daily sunscreen.', normal: ['Gradual softening', 'Photos show more than the mirror'], notNormal: ['New reactions after weeks of use'] },
+    { from: 11, to: 16, title: 'Softer lines', expected: 'This is the window where fine lines typically look softer — especially with daily sunscreen.', normal: ['Gradual softening', 'Slow changes your weekly rating picks up'], notNormal: ['New reactions after weeks of use'] },
   ],
   lips: (): Phase[] => [
     { from: 1, to: 1, title: 'Softer fast', expected: 'Lips usually feel softer and less flaky within days.', normal: ['Softer lips', 'Less peeling'], notNormal: ['Swelling', 'Burning or rash around the mouth'] },
@@ -191,7 +189,7 @@ const T = {
     { from: 1, to: 4, title: 'Building the routine', expected: 'No visible change yet — hair grows about 1 cm a month and goes through long growth cycles. Right now your job is just to apply it consistently.', normal: ['Scalp feels fresher', 'Some people notice a short, temporary increase in shedding'], notNormal: ['Itchy rash on the scalp', 'Burning', 'Sudden patchy hair loss'] },
     { from: 5, to: 8, title: 'Less fall', expected: 'Many people first notice less hair on the comb or pillow in this stretch. Changes are gradual — compare weeks, not days.', normal: ['Slowly reducing hair fall'], notNormal: ['Scalp redness or flaking that keeps getting worse'] },
     { from: 9, to: 12, title: 'Baby hairs', expected: 'Look along your hairline and parting — small new “baby hairs” often start to show around now.', normal: ['Short new hairs at hairline/parting'], notNormal: ['Any new irritation'] },
-    { from: 13, to: 16, title: 'Fuller look', expected: 'Density changes usually show up here. Photos of the same parting, in the same light, show this best.', normal: ['Gradually fuller parting'], notNormal: ['Hair loss getting clearly worse — see a dermatologist'] },
+    { from: 13, to: 16, title: 'Fuller look', expected: 'Density changes usually show up here. Compare your week 0 rating with now.', normal: ['Gradually fuller parting'], notNormal: ['Hair loss getting clearly worse — see a dermatologist'] },
   ],
   hairGummies: (): Phase[] => [
     { from: 1, to: 4, title: 'Filling the gaps', expected: 'Nothing visible yet. Nutrients support hair that is still forming under the scalp, so changes show up weeks later.', normal: ['No change yet', 'Mild tummy upset in the first days'], notNormal: ['Rash, swelling or trouble breathing', 'Ongoing stomach pain'] },
@@ -211,7 +209,7 @@ const T = {
   skinGummies: (): Phase[] => [
     { from: 1, to: 4, title: 'Building up', expected: 'No visible change yet — skin renews over about 28 days, and supplements work from the inside, slowly.', normal: ['No change yet', 'Mild tummy upset at first'], notNormal: ['Rash, swelling or trouble breathing'] },
     { from: 5, to: 8, title: 'Subtle shifts', expected: 'Some people notice skin looking a little brighter or more hydrated. Effects from supplements are usually subtle — sleep, water and sunscreen matter a lot too.', normal: ['Slightly fresher look'], notNormal: ['Ongoing stomach issues'] },
-    { from: 9, to: 12, title: 'Steady glow', expected: 'If it’s helping, the change is usually clearest in this window. Compare your week 0 photo to now.', normal: ['Gradual, steady change'], notNormal: ['Any new reaction'] },
+    { from: 9, to: 12, title: 'Steady glow', expected: 'If it’s helping, the change is usually clearest in this window. Compare your week 0 rating to now.', normal: ['Gradual, steady change'], notNormal: ['Any new reaction'] },
   ],
   multivitamin: (): Phase[] => [
     { from: 1, to: 3, title: 'Filling gaps', expected: 'A multivitamin fills small gaps in your diet. Most people don’t feel a dramatic change — that’s normal.', normal: ['No big change', 'Mild tummy upset if taken on an empty stomach'], notNormal: ['Rash or swelling'] },
@@ -248,7 +246,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     sizes: [{ label: '30 count', uses: 30 }, { label: '60 count', uses: 60 }, { label: '90 count', uses: 90 }],
     isAcid: false, nudge: NUDGE.gummy('with food is gentle on the tummy. 🍬'), phases: T.hairGummies(),
     pairsWith: 'rosemarySerum', pairWhy: 'Gummies work from the inside; a rosemary scalp serum works on the scalp itself. Many people use both together for hair fall.',
-    photoHint: 'Same parting · same light · from above',
     note: 'Biotin can affect some blood test results — tell your doctor you’re taking it before any tests.',
   },
   rosemarySerum: {
@@ -260,7 +257,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     sizes: [{ label: 'Standard bottle (~6 weeks daily)', uses: 45 }],
     isAcid: false, nudge: NUDGE.bedtime('Lovely time for a 1-minute scalp massage with your serum. 💆‍♀️'),
     phases: T.hairTopical(), pairsWith: 'biotin', pairWhy: 'Biotin gummies support hair from the inside while the serum works on the scalp — a common two-step routine for hair fall.',
-    photoHint: 'Same parting · same light · from above',
   },
   advancedSerum: {
     id: 'advancedSerum', category: 'hair', name: 'Advanced Hair Growth Serum (25 ml)', short: 'Advanced Hair Serum', shape: 'dropper', tint: '#E4EEF2',
@@ -271,7 +267,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     sizes: [{ label: '25 ml (~4–5 weeks daily)', uses: 32 }],
     isAcid: false, nudge: NUDGE.bedtime('Part your hair, apply, massage for a minute — done. 💆‍♀️'),
     phases: T.hairTopical(), pairsWith: 'biotin', pairWhy: 'Supporting hair from the inside with biotin gummies complements a scalp serum that works from the outside.',
-    photoHint: 'Same parting · same light · from above',
   },
   hairCombo: {
     id: 'hairCombo', category: 'hair', name: 'Hair Growth Pack (Serum + Gummies)', short: 'Hair Growth Pack', shape: 'gummies', tint: '#F3E3D3',
@@ -282,7 +277,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     sizes: [{ label: '1-month pack', uses: 30 }, { label: '2-month pack', uses: 60 }, { label: '3-month pack', uses: 90 }],
     isAcid: false, nudge: { question: 'Done both steps today?', yesLabel: 'Yes', noLabel: 'Not yet', yesReply: 'Amazing — tap “I used it today” to log it. 🌱', noReply: 'Gummies with breakfast, serum before bed — two small cues, one routine.' },
     phases: T.hairTopical(), pairsWith: 'keratinShampoo', pairWhy: 'A keratin shampoo reduces breakage along the lengths, so the new growth you’re working on stays strong.',
-    photoHint: 'Same parting · same light · from above',
   },
   postPregnancy: {
     id: 'postPregnancy', category: 'hair', name: 'Hair Gummies for Post-Pregnancy Hair Fall', short: 'Post-Pregnancy Hair Gummies', shape: 'gummies', tint: '#F6D5D0',
@@ -293,7 +287,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     sizes: [{ label: '30 count', uses: 30 }, { label: '60 count', uses: 60 }],
     isAcid: false, nudge: NUDGE.gummy('after a meal is easiest. 🤱'), phases: T.hairGummies(),
     pairsWith: 'rosemarySerum', pairWhy: 'A scalp serum works on the scalp while the gummies support from within. If you’re breastfeeding, check any new product with your doctor first.',
-    photoHint: 'Same parting · same light · from above',
     note: 'If you’re breastfeeding, please check with your doctor before starting any supplement.',
   },
   dandruffSerum: {
@@ -305,7 +298,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     sizes: [{ label: 'Standard bottle', uses: 30 }],
     isAcid: false, nudge: { question: 'Is it a scalp-serum day?', yesLabel: 'Yes', noLabel: 'Not today', yesReply: 'Part, apply, massage. Your scalp will thank you. ❄️', noReply: 'No problem — just aim for your target days this week.' },
     phases: T.dandruff(), pairsWith: 'ketoShampoo', pairWhy: 'A ketoconazole shampoo washes away flakes and targets the dandruff yeast; the serum keeps working between washes.',
-    photoHint: 'Same parting · same light · scalp close-up',
   },
   ketoShampoo: {
     id: 'ketoShampoo', category: 'hair', name: '1% Ketoconazole Dandruff Shampoo', short: 'Ketoconazole Shampoo', shape: 'bottle', tint: '#DCEBDF',
@@ -316,7 +308,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     sizes: [{ label: 'Standard bottle', uses: 16 }],
     isAcid: false, nudge: NUDGE.shower('lather, wait 3–5 minutes, then rinse. ⏱️'), phases: T.dandruff(),
     pairsWith: 'dandruffSerum', pairWhy: 'The shampoo works on wash days; a leave-on anti-dandruff serum keeps the scalp calm in between.',
-    photoHint: 'Same parting · same light · scalp close-up',
     note: 'Ketoconazole is a medicated ingredient. If you have a scalp condition or are pregnant, check with a doctor first.',
   },
   keratinShampoo: {
@@ -328,7 +319,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     sizes: [{ label: 'Standard bottle', uses: 25 }],
     isAcid: false, nudge: NUDGE.shower('massage the scalp and let the lather run through the lengths. 🫧'), phases: T.keratin(),
     pairsWith: 'biotin', pairWhy: 'Keratin shampoo protects the hair you have; biotin gummies support new hair from within.',
-    photoHint: 'Same light · hair down · from behind',
   },
 
   // ============================== BODY CARE ==============================
@@ -341,7 +331,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     sizes: [{ label: '200 ml (~5 weeks daily)', uses: 35 }, { label: '400 ml (~10 weeks daily)', uses: 70 }],
     isAcid: true, nudge: NUDGE.shower('lather and count to 60 before rinsing — that minute is when salicylic acid works. 🫧'), phases: T.salicylicWash(),
     pairsWith: 'lotion', pairWhy: 'Salicylic washes can leave skin a little dry. A urea lotion after your shower keeps skin soft while pores stay clear.',
-    photoHint: 'Same light · same angle · area inside the oval',
   },
   bodywashCeramide: {
     id: 'bodywashCeramide', category: 'body', name: 'Salicylic + Ceramide Body Wash', short: 'Salicylic + Ceramide Wash', shape: 'bottle', tint: '#E4EEF2',
@@ -352,7 +341,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     sizes: [{ label: 'Standard bottle (~5 weeks daily)', uses: 35 }],
     isAcid: true, nudge: NUDGE.shower('lather and count to 60 before rinsing. 🫧'), phases: T.salicylicWash(),
     pairsWith: 'lotion', pairWhy: 'Add a urea lotion after showering for extra softness, especially on dry areas like legs and elbows.',
-    photoHint: 'Same light · same angle · area inside the oval',
   },
   ahaWash: {
     id: 'ahaWash', category: 'body', name: '5% AHA BHA Exfoliating Body Wash', short: 'AHA BHA Body Wash', shape: 'bottle', tint: '#FBE3C8',
@@ -363,7 +351,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     sizes: [{ label: 'Standard bottle (~5 weeks daily)', uses: 35 }],
     isAcid: true, nudge: NUDGE.shower('lather, count to 60, rinse — and sunscreen if you’re heading out. 🫧'), phases: T.salicylicWash(),
     pairsWith: 'sunscreen', pairWhy: 'Acids leave fresh skin more sun-sensitive. A body sunscreen protects the progress — and stops new tan undoing it.',
-    photoHint: 'Same light · same angle · area inside the oval',
   },
   lotion: {
     id: 'lotion', category: 'body', name: '10% Urea Body Lotion', short: 'Urea Body Lotion', shape: 'pump', tint: '#E4EEF2',
@@ -375,7 +362,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     isAcid: false,
     nudge: { question: 'Wearing something sleeveless or short today?', yesLabel: 'Yes', noLabel: 'Not today', yesReply: 'Lovely — apply on arms and legs after your shower so skin looks soft and even. 🌸', noReply: 'Covered-up days count too! Dry skin needs moisture every day, not just when it shows.' },
     phases: T.moisturiser(), pairsWith: 'bodywash', pairWhy: 'A 1% salicylic body wash gently clears the pores behind bumpy texture, and your urea lotion softens afterwards — a classic pairing for smooth skin.',
-    photoHint: 'Same light · same angle · area inside the oval',
   },
   scrub: {
     id: 'scrub', category: 'body', name: 'Body Scrub', short: 'Body Scrub', shape: 'jar', tint: '#EFE1F0',
@@ -386,7 +372,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     sizes: [{ label: 'Standard jar (~10 weeks at 2/week)', uses: 20 }],
     isAcid: false, nudge: { question: 'Is today a scrub day?', yesLabel: 'Yes', noLabel: 'Not today', yesReply: 'Gentle circles on damp skin, then moisturise — no need to scrub hard. ✨', noReply: 'Perfect — rest days matter for scrubs. 2–3 a week is the sweet spot.' },
     phases: T.scrub(), pairsWith: 'lotion', pairWhy: 'Freshly scrubbed skin soaks up moisture well — a urea lotion right after locks in the smoothness.',
-    photoHint: 'Same light · same angle · area inside the oval',
   },
 
   // ============================== UNDERARM CARE ==============================
@@ -401,7 +386,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     nudge: { question: 'Just out of the shower?', yesLabel: 'Yes, now', noLabel: 'Later', yesReply: 'Perfect timing — skin is clean and dry. Swipe it on now and tap “I used it today”. ✨', noReply: 'No worries! Tip: keep the roll-on next to your towel, so the shower reminds you.' },
     phases: T.acidLeaveOn('underarms'), pairsWith: 'bodywash',
     pairWhy: 'A salicylic body wash cleanses underarms gently without fighting your roll-on — it helps keep pores clear while your roll-on works on tone.',
-    photoHint: 'Same light · same angle · arm raised',
   },
   rollon6: {
     id: 'rollon6', category: 'underarm', name: '6% AHA BHA Underarm Roll-On (Flora)', short: 'Underarm Roll-On (Flora)', shape: 'rollon', tint: '#EFE1F0',
@@ -414,7 +398,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     nudge: { question: 'Just out of the shower?', yesLabel: 'Yes, now', noLabel: 'Later', yesReply: 'Pat dry first, then swipe — dry skin means less tingle. ✨', noReply: 'Tip: keep the roll-on next to your towel, so the shower reminds you.' },
     phases: T.acidLeaveOn('underarms'), pairsWith: 'bodywashCeramide',
     pairWhy: 'A stronger roll-on pairs well with a gentler, ceramide-containing salicylic wash that supports your skin barrier.',
-    photoHint: 'Same light · same angle · arm raised',
     note: 'Stronger than the 4% version — patch-test first and skip freshly shaved skin.',
   },
 
@@ -429,7 +412,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     isAcid: false,
     nudge: { question: 'Doing your night routine?', yesLabel: 'Yes', noLabel: 'Not yet', yesReply: 'Cleanse, a few drops, done. And sunscreen tomorrow morning protects it. 🌙', noReply: 'A good cue: right after you brush your teeth at night.' },
     phases: T.faceTone(), pairsWith: 'faceSunscreen', pairWhy: 'Without sunscreen, new pigment keeps forming and undoes what the serum fades. Sunscreen is the other half of any tone routine.',
-    photoHint: 'Same light · face straight on · no makeup',
   },
   wrinkleSerum: {
     id: 'wrinkleSerum', category: 'face', name: 'Face Serum for Wrinkles', short: 'Anti-Wrinkle Serum', shape: 'dropper', tint: '#EFE1F0',
@@ -441,7 +423,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     isAcid: false,
     nudge: { question: 'Doing your night routine?', yesLabel: 'Yes', noLabel: 'Not yet', yesReply: 'A thin layer on clean skin — and moisturiser on top if it feels dry. 🌙', noReply: 'Cue idea: right after you take off your makeup.' },
     phases: T.wrinkle(), pairsWith: 'faceSunscreen', pairWhy: 'Sun is the biggest driver of fine lines. Daily sunscreen protects the collagen your serum is supporting.',
-    photoHint: 'Same light · face straight on · relaxed expression',
   },
   lipCare: {
     id: 'lipCare', category: 'face', name: 'Lip Care Treatment', short: 'Lip Care', shape: 'stick', tint: '#F6D5D0',
@@ -453,7 +434,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     isAcid: false,
     nudge: NUDGE.bedtime('A generous layer before sleep is the best time — lips repair overnight. 💋'),
     phases: T.lips(), pairsWith: 'faceSunscreen', pairWhy: 'Sun can darken lips over time. Pair with a face sunscreen (and a lip product with SPF when outdoors).',
-    photoHint: 'Same light · lips relaxed · close-up',
   },
   faceSunscreen: {
     id: 'faceSunscreen', category: 'face', name: 'Face Sunscreen', short: 'Face Sunscreen', shape: 'tube', tint: '#FBE3C8',
@@ -465,7 +445,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     isAcid: false,
     nudge: { question: 'Stepping out today?', yesLabel: 'Yes', noLabel: 'Staying in', yesReply: 'Two finger-lengths for face and neck, 15 min before you go. Reapply after 2–3 hours outside. ☀️', noReply: 'UV comes through windows too — a light layer still helps if you sit near one.' },
     phases: T.sunscreen(), pairsWith: 'toneSerum', pairWhy: 'With sunscreen preventing new pigment, a tone serum can work on fading what’s already there.',
-    photoHint: 'Same light · face straight on · no makeup',
   },
   sunscreen: {
     id: 'sunscreen', category: 'face', name: 'Body Sunscreen SPF 50', short: 'Body Sunscreen', shape: 'tube', tint: '#FBE3C8',
@@ -477,7 +456,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     isAcid: false,
     nudge: { question: 'Stepping out today?', yesLabel: 'Yes', noLabel: 'Staying in', yesReply: 'Apply 15 min before you go, on arms, neck and any open skin. Reapply if you’re out 2+ hours. ☀️', noReply: 'UV comes through windows too — if you sit by one, a light layer still helps.' },
     phases: T.sunscreen(), pairsWith: 'lotion', pairWhy: 'Sun and outdoor days can leave skin dry. A urea body lotion at night restores moisture, and hydrated skin tends to look more even.',
-    photoHint: 'Same light · same angle · area inside the oval',
   },
 
   // ============================== NUTRITION GUMMIES ==============================
@@ -490,7 +468,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     sizes: [{ label: '30 count', uses: 30 }, { label: '60 count', uses: 60 }],
     isAcid: false, nudge: NUDGE.gummy('same time every day builds the habit. ✨'), phases: T.skinGummies(),
     pairsWith: 'faceSunscreen', pairWhy: 'Whatever you do for glow from the inside, the sun can undo from the outside. Daily sunscreen protects it.',
-    photoHint: 'Same light · face straight on · no makeup',
   },
   skinHealth: {
     id: 'skinHealth', category: 'nutrition', name: 'Skin Health Gummies', short: 'Skin Health Gummies', shape: 'gummies', tint: '#EFE1F0',
@@ -501,7 +478,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     sizes: [{ label: '30 count', uses: 30 }, { label: '60 count', uses: 60 }],
     isAcid: false, nudge: NUDGE.gummy('with breakfast is a great anchor. 🍬'), phases: T.skinGummies(),
     pairsWith: 'faceSunscreen', pairWhy: 'Antioxidants from within plus daily sunscreen outside is a simple, strong combo for healthy-looking skin.',
-    photoHint: 'Same light · face straight on · no makeup',
   },
   multivitamin: {
     id: 'multivitamin', category: 'nutrition', name: 'Multivitamin Gummies', short: 'Multivitamin Gummies', shape: 'gummies', tint: '#FBE3C8',
@@ -512,7 +488,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     sizes: [{ label: '30 count', uses: 30 }, { label: '60 count', uses: 60 }],
     isAcid: false, nudge: NUDGE.gummy('with food helps your body absorb it. 🍊'), phases: T.multivitamin(),
     pairsWith: 'magnesium', pairWhy: 'Daily nutrition by day, magnesium to wind down at night. Check both labels so you don’t double up on the same nutrients.',
-    photoHint: null,
   },
   magnesium: {
     id: 'magnesium', category: 'nutrition', name: 'Magnesium Gummies', short: 'Magnesium Gummies', shape: 'gummies', tint: '#E4EEF2',
@@ -524,7 +499,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     isAcid: false,
     nudge: { question: 'Winding down for the night?', yesLabel: 'Yes', noLabel: 'Not yet', yesReply: 'Take it now, dim the lights, and put your phone down a little earlier tonight. 🌙', noReply: 'Set a cue: when you brush your teeth at night.' },
     phases: T.magnesium(), pairsWith: 'multivitamin', pairWhy: 'Magnesium for evenings, a multivitamin for daily nutrition. Check both labels so you don’t double up.',
-    photoHint: null,
   },
 
   // ============================== PCOS / HORMONAL ==============================
@@ -537,7 +511,6 @@ export const PRODUCTS: Record<ProductId, Product> = {
     sizes: [{ label: '30-day pack', uses: 30 }, { label: '60-day pack', uses: 60 }],
     isAcid: false, nudge: NUDGE.gummy('a steady daily time makes it easier to judge over cycles. 🌙'), phases: T.pcos(),
     pairsWith: 'magnesium', pairWhy: 'Stress and sleep play a big role in how hormonal health feels. Magnesium gummies support calmer evenings — check with your doctor before combining supplements.',
-    photoHint: null,
     note: 'May no longer be on the Bodywise website — some marketplaces may still sell it. Please talk to a gynaecologist about PCOS, especially if you take other medicines or are trying to conceive.',
   },
 };
@@ -664,7 +637,7 @@ export function checkSymptom(symptom: SymptomId, product: Product, goal: Goal, w
         title: early ? 'Completely normal' : 'Still within range',
         body: early
           ? `You’re in week ${week}. For ${goal.label.toLowerCase()}, changes usually start around week ${goal.visibleFrom}–${goal.visibleTo}. It’s working on it — it just isn’t visible yet.`
-          : `You’re in week ${week}. Changes for ${goal.label.toLowerCase()} usually show between weeks ${goal.visibleFrom}–${goal.visibleTo}${product.photoHint ? ', and are easier to see in photos than in the mirror. Compare your week 0 and latest photos in Progress' : ', and often feel subtle — check your rating trend in Progress'}. If you’ve been consistent past week ${goal.visibleTo + 2} with no change, a doctor or dermatologist can help you choose next steps.`,
+          : `You’re in week ${week}. Changes for ${goal.label.toLowerCase()} usually show between weeks ${goal.visibleFrom}–${goal.visibleTo}, and often feel subtle — compare your week 0 and latest ratings in Progress. If you’ve been consistent past week ${goal.visibleTo + 2} with no change, a doctor or dermatologist can help you choose next steps.`,
       };
     }
   }
@@ -736,12 +709,12 @@ export const MAINTENANCE: Record<Kind, Maintenance> = {
     how: [
       'Keep using it. With exfoliating acids, many people drop to every other day once they’re happy.',
       'Sunscreen stays every day — it protects what you’ve gained.',
-      'Keep tapping on Today and do a photo check-in once a month.',
+      'Keep tapping on Today and do a quick rating check-in every few weeks.',
       'When you’re running low, your Report shows your proof before you buy again.',
     ],
     advantage: [
       'You keep the results you waited months for.',
-      'Your photos and ratings keep building your own proof.',
+      'Your ratings and streaks keep building your own proof.',
       'You’ll notice early if things start slipping.',
     ],
   },
@@ -753,13 +726,13 @@ export const MAINTENANCE: Record<Kind, Maintenance> = {
     why: 'Each hair grows for years, then rests and sheds. If you stop scalp care, the old pattern (more fall, or dandruff) usually comes back slowly over a few months.',
     how: [
       'Keep your routine going. For dandruff products, many people drop to once or twice a week to maintain.',
-      'Do a parting photo once a month in the same light.',
+      'Rate your hair fall every few weeks so you can spot changes early.',
       'If hair fall returns, check sleep, stress and iron — and see a dermatologist if needed.',
     ],
     advantage: [
       'New growth has time to thicken and lengthen.',
       'You keep the lower hair fall you’ve reached.',
-      'Monthly photos show slow changes your mirror misses.',
+      'Regular ratings show slow changes you might otherwise miss.',
     ],
   },
   supplement: {

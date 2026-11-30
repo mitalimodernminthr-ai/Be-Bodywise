@@ -10,8 +10,10 @@ export function loadState(): AppState {
     const parsed = JSON.parse(raw) as Partial<AppState>;
     const state = { ...EMPTY_STATE, ...parsed };
     // A product that no longer exists in the catalogue (e.g. the old Body Cream):
-    // keep her logs and photos, but ask her to pick her product again.
+    // keep her logs and check-ins, but ask her to pick her product again.
     if (state.profile && !PRODUCTS[state.profile.productId]) state.profile = null;
+    // Photos were removed from the app — drop any old ones so they stop using storage space.
+    state.checkins = (state.checkins ?? []).map(({ photo: _photo, ...c }: typeof state.checkins[number] & { photo?: string }) => c);
     return state;
   } catch {
     return { ...EMPTY_STATE };

@@ -21,7 +21,7 @@ export default function Explore({ onBack, onStart, onRoutine }: { onBack: () => 
       </motion.button>
       <div className="label mb-1">The full range</div>
       <h1 className="text-[28px] leading-tight">Explore all products</h1>
-      <p className="mt-1 text-sm text-plum/60">What each one is for, how long it usually takes, and what pairs well.</p>
+      <p className="mt-1 text-sm text-plum/75">What each one is for, how long it usually takes, and what pairs well.</p>
 
       {/* Category pills */}
       <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -45,7 +45,7 @@ export default function Explore({ onBack, onStart, onRoutine }: { onBack: () => 
         })}
       </div>
         <motion.div key={cat} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22 }} className="mt-4 space-y-3">
-          <div className="text-xs text-plum/55">
+          <div className="text-xs text-plum/75">
             {list.length} {list.length === 1 ? 'product' : 'products'} · {CATEGORIES.find((c) => c.id === cat)!.blurb}
           </div>
           {list.map((p) => (
@@ -63,7 +63,7 @@ export default function Explore({ onBack, onStart, onRoutine }: { onBack: () => 
           ))}
         </motion.div>
 
-      <p className="mt-6 text-center text-[11px] text-plum/50">
+      <p className="mt-6 text-center text-[11px] text-plum/75">
         Product details are written in plain language for this concept and may not match the latest packs. Always follow your pack’s directions. Not medical advice.
       </p>
     </div>
@@ -100,11 +100,11 @@ function ProductRow({
         </div>
         <div className="min-w-0 flex-1">
           <div className="font-semibold leading-snug">{p.name}</div>
-          <div className="text-xs text-plum/60">{p.oneLiner}</div>
+          <div className="text-xs text-plum/75">{p.oneLiner}</div>
           {mine && <span className="chip mt-1 bg-peach/40 !px-2 !py-0.5 text-[10px]">You’re using this</span>}
         </div>
         <motion.span animate={{ rotate: open ? 180 : 0 }}>
-          <ChevronDown size={18} className="text-plum/40" />
+          <ChevronDown size={18} className="text-plum/75" />
         </motion.span>
       </button>
       <AnimatePresence initial={false}>
@@ -129,7 +129,7 @@ function ProductRow({
                 <b>How to use:</b> {p.howToUse}
               </div>
               {p.note && <div className="rounded-xl bg-peach/25 p-3 text-xs leading-relaxed">ℹ️ {p.note}</div>}
-              <div className="text-xs text-plum/60">
+              <div className="text-xs text-plum/75">
                 <b>Pairs well with:</b> {pair.name}
               </div>
               {onStart ? (
@@ -171,7 +171,7 @@ function ProductRow({
 function Fact({ k, v }: { k: string; v: string }) {
   return (
     <div className="rounded-xl bg-plum/[0.04] p-2.5">
-      <div className="text-[10px] font-semibold uppercase tracking-wider text-plum/50">{k}</div>
+      <div className="text-[10px] font-semibold uppercase tracking-wider text-plum/75">{k}</div>
       <div className="mt-0.5 font-medium leading-snug">{v}</div>
     </div>
   );

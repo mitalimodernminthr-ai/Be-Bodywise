@@ -1,5 +1,5 @@
 import { GOALS, MAINTENANCE, PRODUCTS, SKIN_TYPES, type Goal, type GoalId, type Phase, type Product, type ProductId } from '../data/products';
-import { addDays, diffDays, fromKey, todayKey, WEEKDAYS } from './dates';
+import { addDays, diffDays, fromKey, todayKey, WEEKDAYS_FULL } from './dates';
 import type { AppState, DayLog, Profile, RoutineItem } from './types';
 
 /** Her routine: all products, main product first. Works with older single-product data. */
@@ -319,8 +319,8 @@ export function insights(s: AppState, today = todayKey()): { items: Insight[]; n
     if (max >= 2 && max > missed / 7) {
       items.push({
         icon: '🗓️',
-        title: `${WEEKDAYS[idx]}s are tricky`,
-        body: `${max} of your ${missed} missed days were ${WEEKDAYS[idx]}s. A small cue on that day (like keeping it by your towel) could help.`,
+        title: `${WEEKDAYS_FULL[idx]}s are tricky`,
+        body: `${max} of your ${missed} missed days were ${WEEKDAYS_FULL[idx]}s. A small cue on that day (like keeping it by your towel) could help.`,
       });
     }
   } else if (missed === 0 && days >= 14) {
@@ -338,7 +338,7 @@ export function insights(s: AppState, today = todayKey()): { items: Insight[]; n
       body:
         diff > 0
           ? `You rated yourself ${base}/5 at the start and ${latest.rating}/5 in week ${latest.week}. That’s your own eye on your own skin.`
-          : `Your rating has stayed around ${latest.rating}/5 so far. For gradual changes that’s common — photo comparisons can show what the mirror misses.`,
+          : `Your rating has stayed around ${latest.rating}/5 so far. For gradual changes that’s common — keep rating weekly and small shifts will show up.`,
     });
   }
 

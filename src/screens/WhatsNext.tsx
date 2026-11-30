@@ -51,12 +51,12 @@ export default function WhatsNext({ onBack, onExplore }: { onBack: () => void; o
         </div>
         <div className="p-5">
           <h2 className="text-2xl leading-tight">{next.name}</h2>
-          <p className="mt-1 text-sm text-plum/60">{next.oneLiner}</p>
+          <p className="mt-1 text-sm text-plum/75">{next.oneLiner}</p>
           <div className="mt-4 rounded-2xl bg-sage/50 p-4">
             <div className="mb-1 text-xs font-bold uppercase tracking-wider text-sage-dark">Why this pairs well</div>
             <p className="text-[15px] leading-relaxed text-[#2E4A36]">{whyText}</p>
           </div>
-          <p className="mt-3 text-xs text-plum/55">Tip: introduce one new product at a time and patch-test first.</p>
+          <p className="mt-3 text-xs text-plum/75">Tip: introduce one new product at a time and patch-test first.</p>
 
           <AnimatePresence mode="wait">
             {state.sampleRequested ? (
@@ -90,9 +90,9 @@ export default function WhatsNext({ onBack, onExplore }: { onBack: () => void; o
         </div>
         <div className="flex-1">
           <div className="font-semibold">Explore all products</div>
-          <div className="text-xs text-plum/60">Hair, body, underarm, face & sun, gummies, PCOS</div>
+          <div className="text-xs text-plum/75">Hair, body, underarm, face & sun, gummies, PCOS</div>
         </div>
-        <ArrowRight size={18} className="text-plum/40" />
+        <ArrowRight size={18} className="text-plum/75" />
       </motion.button>
 
       <div className="mt-8">
@@ -103,7 +103,7 @@ export default function WhatsNext({ onBack, onExplore }: { onBack: () => void; o
               <button onClick={() => setOpen(open === i ? null : i)} className="flex w-full items-center justify-between gap-3 p-4 text-left font-medium" aria-expanded={open === i}>
                 {f.q}
                 <motion.span animate={{ rotate: open === i ? 180 : 0 }}>
-                  <ChevronDown size={18} className="text-plum/40" />
+                  <ChevronDown size={18} className="text-plum/75" />
                 </motion.span>
               </button>
               <AnimatePresence initial={false}>
@@ -117,7 +117,7 @@ export default function WhatsNext({ onBack, onExplore }: { onBack: () => void; o
           ))}
         </div>
       </div>
-      <p className="mt-6 text-center text-[11px] text-plum/50">Not medical advice. Consult a dermatologist or doctor for concerns.</p>
+      <p className="mt-6 text-center text-[11px] text-plum/75">Not medical advice. Consult a dermatologist or doctor for concerns.</p>
     </div>
   );
 }

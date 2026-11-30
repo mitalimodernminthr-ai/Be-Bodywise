@@ -56,7 +56,7 @@ export default function Journey() {
           </div>
           <div className="min-w-0">
             <div className="truncate font-semibold">{plan.product.name}</div>
-            <div className="text-sm text-plum/60">
+            <div className="text-sm text-plum/75">
               {plan.goal.emoji} {plan.goal.label} · {SKIN_TYPES[p.skinType].label} skin
             </div>
           </div>
@@ -64,7 +64,7 @@ export default function Journey() {
         <div className="mt-4">
           <div className="mb-1.5 flex justify-between text-xs font-medium">
             <span>{week > plan.totalWeeks ? `Week ${week} · past the ${plan.totalWeeks}-week timeline` : `Week ${week} of ${plan.totalWeeks}`}</span>
-            <span className="text-plum/55">
+            <span className="text-plum/75">
               visible change usually weeks {plan.visibleFrom}–{plan.visibleTo}
             </span>
           </div>
@@ -83,7 +83,7 @@ export default function Journey() {
         </div>
         <button
           onClick={() => hereRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
-          className="mt-3 flex items-center gap-1 text-xs font-semibold text-[#B5657A]"
+          className="mt-3 flex items-center gap-1 text-xs font-semibold text-[#9E4A63]"
         >
           <MapPin size={13} /> Jump to “You are here”
         </button>
@@ -128,7 +128,7 @@ export default function Journey() {
 
       <AfterTimeline plan={plan} week={week} />
 
-      <p className="text-center text-xs italic text-plum/55">{TIMELINE_LABEL}</p>
+      <p className="text-center text-xs italic text-plum/75">{TIMELINE_LABEL}</p>
       <Disclaimer />
     </div>
   );
@@ -145,7 +145,7 @@ function AfterTimeline({ plan, week }: { plan: Plan; week: number }) {
             <MapPin size={11} /> You are here
           </span>
         )}
-        <div className="label text-sage-dark/80">After week {plan.totalWeeks}</div>
+        <div className="label text-sage-dark">After week {plan.totalWeeks}</div>
         <div className="font-serif text-xl leading-tight text-[#2E4A36]">{m.title}: how to continue, and why</div>
       </div>
       <div className="space-y-3 p-4 text-sm leading-relaxed">
@@ -175,7 +175,7 @@ function AfterTimeline({ plan, week }: { plan: Plan; week: number }) {
             ))}
           </ul>
         </div>
-        <p className="text-xs text-plum/55">The app keeps counting your weeks after week {plan.totalWeeks}, so your streak, photos and report carry on.</p>
+        <p className="text-xs text-plum/75">The app keeps counting your weeks after week {plan.totalWeeks}, so your streak, ratings and report carry on.</p>
       </div>
     </div>
   );
@@ -241,14 +241,14 @@ function WeekItem({
         <button onClick={onToggle} className="flex w-full items-center gap-3 px-4 py-3.5 text-left" aria-expanded={open}>
           <div className="flex-1">
             <div className="flex items-center gap-2">
-              <span className={`font-serif text-lg ${past ? 'text-plum/60' : ''}`}>Week {w}</span>
+              <span className={`font-serif text-lg ${past ? 'text-plum/75' : ''}`}>Week {w}</span>
               {firstOfPhase && <span className="chip bg-blush/60 !px-2 !py-0.5 text-[10px]">{ph.title}</span>}
               {w >= plan.visibleFrom && w <= plan.visibleTo && <span className="h-1.5 w-1.5 rounded-full bg-sage-dark/60" title="Usual window for visible change" />}
             </div>
-            {!open && <div className="line-clamp-1 text-xs text-plum/55">{ph.expected}</div>}
+            {!open && <div className="line-clamp-1 text-xs text-plum/75">{ph.expected}</div>}
           </div>
           <motion.span animate={{ rotate: open ? 180 : 0 }}>
-            <ChevronDown size={18} className="text-plum/40" />
+            <ChevronDown size={18} className="text-plum/75" />
           </motion.span>
         </button>
         <AnimatePresence initial={false}>
@@ -258,7 +258,7 @@ function WeekItem({
                 <div>
                   <div className="label mb-1">What’s expected this week</div>
                   <p className="text-[15px] leading-relaxed">{ph.expected}</p>
-                  <p className="mt-2 text-sm text-plum/65">{weekGoalLine(plan, w)}</p>
+                  <p className="mt-2 text-sm text-plum/75">{weekGoalLine(plan, w)}</p>
                 </div>
                 {patch && (
                   <div className="rounded-xl bg-peach/25 p-3 text-sm">🧪 <b>Patch-test first:</b> apply a little on a small area and wait 24 hrs. Then ease in — every other day this week.</div>
@@ -289,7 +289,7 @@ function WeekItem({
                   </div>
                 </div>
                 <div className="rounded-xl bg-gradient-to-br from-[#F3EAF6] to-blush/40 p-3">
-                  <div className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-plum/70">
+                  <div className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-plum/75">
                     <FlaskConical size={14} /> Why it works · {plan.product.keyIngredient}
                   </div>
                   <p className="text-sm leading-relaxed text-plum/85">{plan.product.science}</p>
@@ -347,7 +347,7 @@ function NormalChecker({ plan, week, p }: { plan: Plan; week: number; p: Profile
           </motion.div>
         )}
       </AnimatePresence>
-      {!res && <p className="mt-3 text-xs text-plum/50">Tap what you’re noticing for an instant, honest answer.</p>}
+      {!res && <p className="mt-3 text-xs text-plum/75">Tap what you’re noticing for an instant, honest answer.</p>}
     </div>
   );
 }

@@ -10,7 +10,7 @@ import type { RoutineItem } from '../lib/types';
 
 /**
  * "My products": add, remove or switch products and goals at any time.
- * Nothing resets — logs, photos and check-ins stay. A product added later gets its own week 1.
+ * Nothing resets — logs and check-ins stay. A product added later gets its own week 1.
  */
 export default function Routine({ onBack }: { onBack: () => void }) {
   const { state, setProfile, notify } = useStore();
@@ -70,7 +70,7 @@ export default function Routine({ onBack }: { onBack: () => void }) {
       </motion.button>
       <div className="label mb-1">Use different products anytime</div>
       <h1 className="text-[28px] leading-tight">My products</h1>
-      <p className="mt-1 text-sm text-plum/60">Add, remove or switch products whenever you like. Your streak, photos and check-ins stay.</p>
+      <p className="mt-1 text-sm text-plum/75">Add, remove or switch products whenever you like. Your streak and check-ins stay.</p>
 
       {/* Current routine */}
       <div className="mt-5 space-y-2.5">
@@ -91,7 +91,7 @@ export default function Routine({ onBack }: { onBack: () => void }) {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="text-sm font-semibold leading-snug">{prod.name}</div>
-                    <div className="text-xs text-plum/55">
+                    <div className="text-xs text-plum/75">
                       Week {week}
                       {addedLater ? ` · added ${prettyDate(r.startDate!)}` : ''} · {prod.perWeek >= 7 ? 'every day' : `${prod.perWeek}× a week`}
                     </div>
@@ -118,14 +118,14 @@ export default function Routine({ onBack }: { onBack: () => void }) {
               </motion.div>
             );
           })}
-        {routine.length === 1 && <p className="px-1 text-xs text-plum/55">To switch products, add the new one below first, then remove the old one.</p>}
+        {routine.length === 1 && <p className="px-1 text-xs text-plum/75">To switch products, add the new one below first, then remove the old one.</p>}
       </div>
 
       {/* Goals */}
       <div className="mt-6">
         <div className="mb-2 flex items-center justify-between">
           <div className="label">My goals</div>
-          <button onClick={() => setEditGoals((e) => !e)} className="text-xs font-semibold text-[#B5657A]">
+          <button onClick={() => setEditGoals((e) => !e)} className="text-xs font-semibold text-[#9E4A63]">
             {editGoals ? 'Done' : 'Edit goals'}
           </button>
         </div>
@@ -141,7 +141,7 @@ export default function Routine({ onBack }: { onBack: () => void }) {
           <div className="space-y-3">
             {GOAL_GROUPS.map((grp) => (
               <div key={grp.label}>
-                <div className="mb-1.5 text-[11px] font-semibold text-plum/50">
+                <div className="mb-1.5 text-[11px] font-semibold text-plum/75">
                   {grp.emoji} {grp.label}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -195,7 +195,7 @@ export default function Routine({ onBack }: { onBack: () => void }) {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="text-sm font-semibold leading-snug">{prod.name}</div>
-                    <div className="text-xs text-plum/55">{prod.oneLiner}</div>
+                    <div className="text-xs text-plum/75">{prod.oneLiner}</div>
                   </div>
                   {inRoutine ? (
                     <span className="flex shrink-0 items-center gap-1 rounded-lg bg-sage/70 px-2.5 py-1.5 text-xs font-semibold text-sage-dark">
@@ -215,7 +215,7 @@ export default function Routine({ onBack }: { onBack: () => void }) {
             })}
           </motion.div>
       </div>
-      <p className="mt-6 text-center text-[11px] text-plum/50">Introduce one new product at a time and patch-test first.</p>
+      <p className="mt-6 text-center text-[11px] text-plum/75">Introduce one new product at a time and patch-test first.</p>
     </div>
   );
 }
