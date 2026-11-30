@@ -5,7 +5,9 @@ import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Too
 import BeforeAfter from '../components/BeforeAfter';
 import { Button, EmptyArt, SectionTitle, Sheet } from '../components/ui';
 import { GOALS, PRODUCTS } from '../data/products';
-import { insights, routineOf, weekNumber, weekStats } from '../lib/calc';
+import { goalsOf, insights, ratingFor, routineOf, weekNumber, weekStats } from '../lib/calc';
+import type { GoalId } from '../data/products';
+import { Pills } from '../components/ui';
 import { todayKey } from '../lib/dates';
 import { resizeImage } from '../lib/image';
 import { useStore } from '../lib/store';
@@ -18,7 +20,6 @@ export default function Progress() {
   const { state } = useStore();
   const p = state.profile!;
   const week = weekNumber(p);
-  const goal = GOALS[p.goalId];
   // Photos follow the first product in her routine that has a photo guide.
   const product = PRODUCTS[routineOf(p).find((r) => PRODUCTS[r.id].photoHint !== null)?.id ?? p.productId];
   const usesPhotos = product.photoHint !== null;
@@ -38,7 +39,11 @@ export default function Progress() {
     sleep: s.avgSleep !== null ? Math.round(s.avgSleep * 10) / 10 : null,
     water: s.avgWater !== null ? Math.round(s.avgWater * 10) / 10 : null,
   }));
-  const ratingData = state.checkins.map((c) => ({ name: `W${c.week}`, rating: c.rating }));
+  const goals = goalsOf(p);
+  const [chartGoal, setChartGoal] = useState<GoalId>(goals[0]);
+  const ratingData = state.checkins
+    .map((c) => ({ name: `W${c.week}`, rating: ratingFor(c, chartGoal, p.goalId) }))
+    .filter((d) => d.rating !== null);
   const ins = insights(state);
 
   return (
@@ -137,7 +142,19 @@ export default function Progress() {
         </ResponsiveContainer>
       </ChartCard>
 
-      <ChartCard title="Your self-rating" sub={goal.ratingQuestion} empty={ratingData.length < 2} emptyText="Two check-ins and your trend line appears.">
+      <ChartCard
+        title="Your self-rating"
+        sub={GOALS[chartGoal].ratingQuestion}
+        empty={ratingData.length < 2}
+        emptyText="Two check-ins and your trend line appears."
+        top={
+          goals.length > 1 ? (
+            <div className="mb-2">
+              <Pills<GoalId> layoutId="chart-goal" value={chartGoal} onChange={setChartGoal} options={goals.map((g) => ({ value: g, label: `${GOALS[g].emoji}` }))} />
+            </div>
+          ) : null
+        }
+      >
         <ResponsiveContainer width="100%" height={170}>
           <LineChart data={ratingData} margin={{ top: 10, right: 10, left: -24, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke={GRID} />
@@ -197,13 +214,14 @@ export default function Progress() {
   );
 }
 
-function ChartCard({ title, sub, empty, emptyText, children }: { title: string; sub: string; empty: boolean; emptyText?: string; children: React.ReactNode }) {
+function ChartCard({ title, sub, empty, emptyText, children, top }: { title: string; sub: string; empty: boolean; emptyText?: string; children: React.ReactNode; top?: React.ReactNode }) {
   return (
     <div className="card p-4">
       <div className="mb-2">
         <div className="font-serif text-lg leading-tight">{title}</div>
         <div className="text-xs text-plum/55">{sub}</div>
       </div>
+      {top}
       {empty ? <div className="grid h-28 place-items-center rounded-xl bg-plum/[0.03] px-6 text-center text-sm text-plum/50">{emptyText ?? 'No data yet.'}</div> : children}
     </div>
   );
@@ -252,14 +270,15 @@ function CheckinSheet({ open, onClose, defaultWeek }: { open: boolean; onClose: 
 function CheckinForm({ onClose, defaultWeek }: { onClose: () => void; defaultWeek: number }) {
   const { state, saveCheckin, notify } = useStore();
   const p = state.profile!;
-  const goal = GOALS[p.goalId];
   // Photos follow the first product in her routine that has a photo guide.
   const product = PRODUCTS[routineOf(p).find((r) => PRODUCTS[r.id].photoHint !== null)?.id ?? p.productId];
   const cw = weekNumber(p);
   const [week, setWeek] = useState(defaultWeek);
   const existing = state.checkins.find((c) => c.week === defaultWeek);
   const [photo, setPhoto] = useState<string | undefined>(existing?.photo);
-  const [rating, setRating] = useState(existing?.rating ?? 3);
+  const goals = goalsOf(p);
+  const ratingsOf = (c?: typeof existing) => Object.fromEntries(goals.map((g) => [g, (c && ratingFor(c, g, p.goalId)) ?? 3])) as Record<GoalId, number>;
+  const [ratings, setRatings] = useState<Record<GoalId, number>>(ratingsOf(existing));
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -277,7 +296,7 @@ function CheckinForm({ onClose, defaultWeek }: { onClose: () => void; defaultWee
   };
 
   const save = () => {
-    const ok = saveCheckin({ week, rating, photo, date: todayKey() });
+    const ok = saveCheckin({ week, rating: ratings[p.goalId] ?? ratings[goals[0]], ratings, photo, date: todayKey() });
     if (ok) {
       notify(week === 0 ? 'Your “before” is saved. Day by day, now. 🌱' : `Week ${week} check-in saved ✓`);
       onClose();
@@ -295,7 +314,7 @@ function CheckinForm({ onClose, defaultWeek }: { onClose: () => void; defaultWee
             const ex = state.checkins.find((c) => c.week === w);
             setWeek(w);
             setPhoto(ex?.photo);
-            setRating(ex?.rating ?? 3);
+            setRatings(ratingsOf(ex));
           }} className="rounded-lg bg-white px-2 py-1 font-semibold ring-1 ring-plum/10">
           {Array.from({ length: cw + 1 }, (_, i) => (
             <option key={i} value={i}>
@@ -338,26 +357,40 @@ function CheckinForm({ onClose, defaultWeek }: { onClose: () => void; defaultWee
       </>
       )}
 
-      {/* Rating */}
-      <div className={product.photoHint !== null ? 'mt-5' : 'mt-1'}>
-        <div className="font-serif text-lg leading-tight">{goal.ratingQuestion}</div>
-        <div className="mt-3 flex justify-between gap-2">
-          {[1, 2, 3, 4, 5].map((n) => (
-            <motion.button
-              key={n}
-              whileTap={{ scale: 0.85 }}
-              onClick={() => setRating(n)}
-              animate={{ scale: rating === n ? 1.08 : 1 }}
-              className={`h-12 flex-1 rounded-xl font-serif text-xl transition-colors ${rating === n ? 'bg-plum text-cream shadow-soft' : n < rating ? 'bg-peach/60' : 'bg-white ring-1 ring-plum/10'}`}
-            >
-              {n}
-            </motion.button>
-          ))}
-        </div>
-        <div className="mt-1.5 flex justify-between text-[11px] text-plum/50">
-          <span>{goal.ratingLow}</span>
-          <span>{goal.ratingHigh}</span>
-        </div>
+      {/* One rating per goal */}
+      <div className={product.photoHint !== null ? 'mt-5 space-y-5' : 'mt-1 space-y-5'}>
+        {goals.map((g) => {
+          const gl = GOALS[g];
+          const rating = ratings[g];
+          return (
+            <div key={g}>
+              {goals.length > 1 && (
+                <div className="label mb-1">
+                  {gl.emoji} {gl.label}
+                </div>
+              )}
+              <div className="font-serif text-lg leading-tight">{gl.ratingQuestion}</div>
+              <div className="mt-3 flex justify-between gap-2">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <motion.button
+                    key={n}
+                    whileTap={{ scale: 0.85 }}
+                    onClick={() => setRatings((r) => ({ ...r, [g]: n }))}
+                    animate={{ scale: rating === n ? 1.08 : 1 }}
+                    aria-label={`${gl.label}: ${n} of 5`}
+                    className={`h-12 flex-1 rounded-xl font-serif text-xl transition-colors ${rating === n ? 'bg-plum text-cream shadow-soft' : n < rating ? 'bg-peach/60' : 'bg-white ring-1 ring-plum/10'}`}
+                  >
+                    {n}
+                  </motion.button>
+                ))}
+              </div>
+              <div className="mt-1.5 flex justify-between text-[11px] text-plum/50">
+                <span>{gl.ratingLow}</span>
+                <span>{gl.ratingHigh}</span>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       <Button full className="mt-6" onClick={save} disabled={busy}>

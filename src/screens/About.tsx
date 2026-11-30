@@ -3,7 +3,7 @@ import { ArrowLeft, Eye, HeartHandshake, RotateCcw, Timer } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '../components/ui';
 import { PRODUCTS, SKIN_TYPES, GOALS } from '../data/products';
-import { routineOf } from '../lib/calc';
+import { goalsOf, routineOf } from '../lib/calc';
 import { useStore } from '../lib/store';
 
 
@@ -47,7 +47,11 @@ export default function About({ onBack }: { onBack: () => void }) {
             {routineOf(p).map((r) => (
               <div key={r.id}>🧴 {PRODUCTS[r.id].name}</div>
             ))}
-            <div>{GOALS[p.goalId].emoji} {GOALS[p.goalId].label}</div>
+            {goalsOf(p).map((g) => (
+              <div key={g}>
+                {GOALS[g].emoji} {GOALS[g].label}
+              </div>
+            ))}
             <div>{SKIN_TYPES[p.skinType].emoji} {SKIN_TYPES[p.skinType].label} skin</div>
           </div>
         </div>
@@ -92,7 +96,7 @@ export default function About({ onBack }: { onBack: () => void }) {
       <p className="mt-6 text-center text-[11px] text-plum/45">
         An independent concept built for the Mosaic Wellness Builder Challenge. Not an official Bodywise app. Not medical advice.
       </p>
-      <p className="mt-2 text-center text-[11px] text-plum/35">App version 3.1</p>
+      <p className="mt-2 text-center text-[11px] text-plum/35">App version 3.2</p>
     </div>
   );
 }

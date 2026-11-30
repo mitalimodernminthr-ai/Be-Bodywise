@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Check, ChevronDown, Gift, LayoutGrid } from 'luc
 import { useState } from 'react';
 import { Button, ProductArt, SectionTitle } from '../components/ui';
 import { FAQ, GOALS, PRODUCTS, productsForGoal } from '../data/products';
-import { routineOf } from '../lib/calc';
+import { goalForProduct, goalsOf, routineOf } from '../lib/calc';
 import { useStore } from '../lib/store';
 
 export default function WhatsNext({ onBack, onExplore }: { onBack: () => void; onExplore: () => void }) {
@@ -15,11 +15,11 @@ export default function WhatsNext({ onBack, onExplore }: { onBack: () => void; o
   const mine = routineOf(p).map((r) => r.id);
   const pairId =
     mine.map((id) => PRODUCTS[id].pairsWith).find((id) => !mine.includes(id)) ??
-    productsForGoal(p.goalId).find((x) => !mine.includes(x.id))?.id ??
+    goalsOf(p).flatMap((g) => productsForGoal(g)).find((x) => !mine.includes(x.id))?.id ??
     current.pairsWith;
   const next = PRODUCTS[pairId];
   const pairedWith = mine.find((id) => PRODUCTS[id].pairsWith === pairId);
-  const whyText = pairedWith ? PRODUCTS[pairedWith].pairWhy : `${next.oneLiner}. It’s made for ${GOALS[p.goalId].label.toLowerCase()}, and works alongside what you already use.`;
+  const whyText = pairedWith ? PRODUCTS[pairedWith].pairWhy : `${next.oneLiner}. It’s made for ${GOALS[goalForProduct(p, pairId)].label.toLowerCase()}, and works alongside what you already use.`;
   const [open, setOpen] = useState<number | null>(0);
 
   const request = () => {
@@ -34,7 +34,7 @@ export default function WhatsNext({ onBack, onExplore }: { onBack: () => void; o
       <motion.button whileTap={{ scale: 0.9 }} onClick={onBack} className="mb-4 flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-2 text-sm font-medium shadow-card">
         <ArrowLeft size={16} /> Back
       </motion.button>
-      <div className="label mb-1">Picked for your {GOALS[p.goalId].label.toLowerCase()} goal</div>
+      <div className="label mb-1">Picked for your {goalsOf(p).length > 1 ? 'goals' : `${GOALS[p.goalId].label.toLowerCase()} goal`}</div>
       <h1 className="text-[28px] leading-tight">What’s next</h1>
 
       <motion.div

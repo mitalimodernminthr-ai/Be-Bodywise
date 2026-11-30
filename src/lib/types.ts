@@ -19,7 +19,8 @@ export interface Profile {
   productId: ProductId;
   /** Every product she uses for this goal. Older saved data won't have it. */
   products?: RoutineItem[];
-  goalId: GoalId;
+  goalId: GoalId; // main goal (first picked)
+  goalIds?: GoalId[]; // every goal she picked. Older saved data won't have it.
   skinType: SkinType;
   outdoors: Outdoors;
   showerTime: ShowerTime;
@@ -44,7 +45,8 @@ export interface DayLog {
 
 export interface WeekCheckin {
   week: number; // 0 = baseline
-  rating: number; // 1–5
+  rating: number; // 1–5, for the main goal
+  ratings?: Partial<Record<GoalId, number>>; // one rating per goal
   photo?: string; // base64 data URL
   date: string;
   sample?: boolean;

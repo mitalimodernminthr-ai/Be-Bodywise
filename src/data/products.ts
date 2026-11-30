@@ -799,11 +799,13 @@ export interface DemoPreset {
   label: string;
   emoji: string;
   blurb: string;
-  goal: GoalId;
+  goal: GoalId; // main goal
+  goals?: GoalId[]; // all goals (if more than one)
   products: ProductId[];
 }
 
 export const DEMO_PRESETS: DemoPreset[] = [
+  { id: 'full', label: 'Full routine · 3 goals', emoji: '🌟', blurb: 'Pigmentation + hair fall + sleep: Roll-On, Biotin Gummies, Magnesium Gummies', goal: 'pigmentation', goals: ['pigmentation', 'hairfall', 'sleep'], products: ['rollon', 'biotin', 'magnesium'] },
   { id: 'underarm', label: 'Dark underarms', emoji: '🌸', blurb: 'Underarm Roll-On + Salicylic Body Wash', goal: 'pigmentation', products: ['rollon', 'bodywash'] },
   { id: 'hair', label: 'Hair fall', emoji: '💇‍♀️', blurb: 'Biotin Gummies + Rosemary Serum', goal: 'hairfall', products: ['biotin', 'rosemarySerum'] },
   { id: 'acne', label: 'Body acne', emoji: '🫧', blurb: 'AHA BHA Body Wash + Urea Lotion', goal: 'acne', products: ['ahaWash', 'lotion'] },

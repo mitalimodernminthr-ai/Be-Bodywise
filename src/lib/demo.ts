@@ -78,9 +78,16 @@ export function buildDemoState(presetId = 'underarm'): AppState {
   }
 
   const ratings = [1, 1, 2, 2, 3, 3, 4, 4, 4];
+  const goalIds = preset.goals ?? [preset.goal];
+  // Each extra goal gets its own gently-rising sample ratings.
+  const extra = [
+    [2, 2, 2, 3, 3, 3, 3, 4],
+    [2, 3, 3, 3, 4, 4, 4, 5],
+  ];
   const checkins: WeekCheckin[] = ratings.slice(0, 8).map((rating, week) => ({
     week,
     rating,
+    ratings: Object.fromEntries(goalIds.map((g, k) => [g, k === 0 ? rating : extra[(k - 1) % extra.length][week]])),
     date: addDays(startDate, Math.max(0, week * 7 - 1)),
     photo: PRODUCTS[ids[0]].photoHint !== null && (week % 2 === 0 || week === 7) ? samplePhoto(week) : undefined,
     sample: true,
@@ -103,6 +110,7 @@ export function buildDemoState(presetId = 'underarm'): AppState {
       productId: ids[0],
       products,
       goalId: preset.goal,
+      goalIds,
       skinType: 'combination',
       outdoors: 'sometimes',
       showerTime: 'morning',

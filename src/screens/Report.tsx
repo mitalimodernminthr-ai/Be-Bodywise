@@ -5,8 +5,8 @@ import { ArrowRight, Download, Lock, RefreshCw, Sparkles } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Line, LineChart, ResponsiveContainer, YAxis } from 'recharts';
 import { Button, CountUp, Disclaimer, ProductArt, Sheet } from '../components/ui';
-import { PRODUCTS } from '../data/products';
-import { allBottles, bestStreak, buildPlan, routineOf, streakInfo, totals, weekNumber, weekStats } from '../lib/calc';
+import { GOALS, PRODUCTS } from '../data/products';
+import { allBottles, bestStreak, buildPlan, goalsOf, ratingFor, routineOf, streakInfo, totals, weekNumber, weekStats } from '../lib/calc';
 import { prettyDate } from '../lib/dates';
 import { useStore } from '../lib/store';
 
@@ -224,9 +224,7 @@ function ReportCard({ innerRef }: { innerRef: React.RefObject<HTMLDivElement> })
           <div>
             <div className="text-[10px] uppercase tracking-[0.2em] text-cream/70">My Bodywise Progress Report</div>
             <div className="font-serif text-xl leading-tight">{routine.length > 1 ? routine.map((r) => PRODUCTS[r.id].short).join(' + ') : plan.product.short}</div>
-            <div className="text-xs text-cream/70">
-              {plan.goal.emoji} {plan.goal.label}
-            </div>
+            <div className="text-xs text-cream/70">{goalsOf(p).map((g) => `${GOALS[g].emoji} ${GOALS[g].label}`).join(' · ')}</div>
           </div>
         </div>
         {state.isDemo && <div className="relative mt-3 inline-block rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold">SAMPLE DATA</div>}
@@ -266,7 +264,7 @@ function ReportCard({ innerRef }: { innerRef: React.RefObject<HTMLDivElement> })
         {ratings.length >= 2 && (
           <div className="rounded-2xl bg-white p-3 shadow-card">
             <div className="flex items-center justify-between">
-              <div className="text-xs font-semibold text-plum/60">Your self-rating</div>
+              <div className="text-xs font-semibold text-plum/60">Your self-rating{goalsOf(p).length > 1 ? ` · ${GOALS[p.goalId].label}` : ''}</div>
               <div className="font-serif text-lg">
                 {firstR} <ArrowRight size={14} className="inline" /> {lastR}
                 <span className="text-xs text-plum/50">/5</span>
@@ -280,6 +278,27 @@ function ReportCard({ innerRef }: { innerRef: React.RefObject<HTMLDivElement> })
                 </LineChart>
               </ResponsiveContainer>
             </div>
+            {goalsOf(p).length > 1 && (
+              <div className="mt-2 space-y-1 border-t border-plum/5 pt-2">
+                {goalsOf(p)
+                  .slice(1)
+                  .map((g) => {
+                    const rs = state.checkins.map((c) => ratingFor(c, g, p.goalId)).filter((x): x is number => x !== null);
+                    if (rs.length < 2) return null;
+                    return (
+                      <div key={g} className="flex items-center justify-between text-xs">
+                        <span className="text-plum/60">
+                          {GOALS[g].emoji} {GOALS[g].label}
+                        </span>
+                        <span className="font-serif text-sm">
+                          {rs[0]} <ArrowRight size={11} className="inline" /> {rs[rs.length - 1]}
+                          <span className="text-[10px] text-plum/50">/5</span>
+                        </span>
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
           </div>
         )}
 

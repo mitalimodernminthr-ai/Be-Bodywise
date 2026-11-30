@@ -5,7 +5,7 @@ import { useState } from 'react';
 import type { Tab } from '../App';
 import { CountUp, Pills, ProductArt, ProgressRing, SectionTitle } from '../components/ui';
 import { GOALS, PRODUCTS, TIPS } from '../data/products';
-import { allBottles, buildPlan, dayNumber, phaseForWeek, routineOf, routinePerWeek, streakInfo, usedProductOn, weekNumber } from '../lib/calc';
+import { allBottles, buildPlan, goalsOf, dayNumber, phaseForWeek, routineOf, routinePerWeek, streakInfo, usedProductOn, weekNumber } from '../lib/calc';
 import { addDays, diffDays, fromKey, todayKey, WEEKDAYS } from '../lib/dates';
 import { useStore } from '../lib/store';
 import type { Mood, Stress, Sun } from '../lib/types';
@@ -479,8 +479,9 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
 
 function TipCard({ day }: { day: number }) {
   const { state } = useStore();
-  const goal = state.profile!.goalId;
-  const tips = TIPS.filter((t) => t.goals === 'all' || t.goals.includes(goal));
+  const goals = goalsOf(state.profile!);
+  const goal = goals[0];
+  const tips = TIPS.filter((t) => t.goals === 'all' || t.goals.some((g) => goals.includes(g)));
   const [idx, setIdx] = useState(day % tips.length);
   const tip = tips[idx];
   const step = (d: number) => setIdx((i) => (i + d + tips.length) % tips.length);
@@ -521,7 +522,7 @@ function TipCard({ day }: { day: number }) {
         </button>
       </div>
       <div className="mt-2 text-center text-[11px] text-sage-dark/60">
-        Tip {idx + 1} of {tips.length} · for {GOALS[goal].label.toLowerCase()}
+        Tip {idx + 1} of {tips.length} · for {goals.length > 1 ? 'your goals' : GOALS[goal].label.toLowerCase()}
       </div>
     </div>
   );

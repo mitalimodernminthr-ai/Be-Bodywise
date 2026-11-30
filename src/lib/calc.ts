@@ -1,4 +1,4 @@
-import { GOALS, MAINTENANCE, PRODUCTS, SKIN_TYPES, type Goal, type Phase, type Product, type ProductId } from '../data/products';
+import { GOALS, MAINTENANCE, PRODUCTS, SKIN_TYPES, type Goal, type GoalId, type Phase, type Product, type ProductId } from '../data/products';
 import { addDays, diffDays, fromKey, todayKey, WEEKDAYS } from './dates';
 import type { AppState, DayLog, Profile, RoutineItem } from './types';
 
@@ -6,6 +6,23 @@ import type { AppState, DayLog, Profile, RoutineItem } from './types';
 export function routineOf(p: Profile): RoutineItem[] {
   const list = p.products?.length ? p.products : [{ id: p.productId, sizeIndex: p.sizeIndex, bottleFill: p.bottleFill }];
   return list.filter((r) => PRODUCTS[r.id]);
+}
+
+/** Every goal she picked, main goal first. */
+export function goalsOf(p: Profile): GoalId[] {
+  return p.goalIds?.length ? p.goalIds : [p.goalId];
+}
+
+/** The goal a product is working on for her (first of her goals it helps with). */
+export function goalForProduct(p: Profile, id: ProductId): GoalId {
+  const prod = PRODUCTS[id];
+  return goalsOf(p).find((g) => prod.goals.includes(g)) ?? (prod.goals.includes(p.goalId) ? p.goalId : prod.goals[0]);
+}
+
+/** A check-in's rating for one goal (older check-ins only stored the main goal). */
+export function ratingFor(c: { rating: number; ratings?: Partial<Record<GoalId, number>> }, g: GoalId, main: GoalId): number | null {
+  if (c.ratings?.[g] !== undefined) return c.ratings[g]!;
+  return g === main ? c.rating : null;
 }
 
 /** Most frequent target among her products (a daily product makes the routine daily). */
@@ -90,7 +107,7 @@ export interface Plan {
 
 export function buildPlan(p: Profile, productId: ProductId = p.productId): Plan {
   const product = PRODUCTS[productId];
-  const goal = GOALS[p.goalId];
+  const goal = GOALS[goalForProduct(p, productId)];
   const slow = product.kind !== 'supplement' && (p.skinType === 'sensitive' || (p.skinType === 'dry' && product.isAcid));
   const offset = slow ? 1 : 0;
   const phases = product.phases.map((ph, i) =>
