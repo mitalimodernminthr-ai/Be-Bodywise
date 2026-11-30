@@ -14,7 +14,7 @@ const CHIPS = [
   { icon: HeartHandshake, text: 'Feel good daily' },
 ];
 
-export default function Landing({ onStart, onAbout, onExplore }: { onStart: () => void; onAbout: () => void; onExplore: () => void }) {
+export default function Landing({ onStart, onExplore }: { onStart: () => void; onExplore: () => void }) {
   const { loadDemo, notify } = useStore();
   const [demoOpen, setDemoOpen] = useState(false);
 
@@ -94,9 +94,6 @@ export default function Landing({ onStart, onAbout, onExplore }: { onStart: () =
         <div className="flex items-center justify-center gap-5 pt-2">
           <button onClick={onExplore} className="text-sm font-medium text-plum/70 underline decoration-peach decoration-2 underline-offset-4">
             Explore all products
-          </button>
-          <button onClick={onAbout} className="text-sm font-medium text-plum/70 underline decoration-peach decoration-2 underline-offset-4">
-            Why I built this
           </button>
         </div>
         <p className="pt-2 text-center text-[11px] text-plum/45">No login. Everything stays on your phone.</p>

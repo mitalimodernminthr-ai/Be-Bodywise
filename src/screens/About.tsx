@@ -3,13 +3,9 @@ import { ArrowLeft, Eye, HeartHandshake, RotateCcw, Timer } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '../components/ui';
 import { PRODUCTS, SKIN_TYPES, GOALS } from '../data/products';
+import { routineOf } from '../lib/calc';
 import { useStore } from '../lib/store';
 
-const STATS = [
-  { n: '4/5', t: 'couldn’t tell if the product was working' },
-  { n: '4/5', t: 'had unclear timeline expectations' },
-  { n: '5/5', t: 'heard nothing from the brand after buying' },
-];
 
 export default function About({ onBack }: { onBack: () => void }) {
   const { state, reset, notify } = useStore();
@@ -22,28 +18,9 @@ export default function About({ onBack }: { onBack: () => void }) {
         <ArrowLeft size={16} /> Back
       </motion.button>
 
-      <div className="label mb-1">About</div>
-      <h1 className="text-[32px] leading-tight">Why I built this</h1>
-
-      <div className="mt-5 space-y-4 text-[15px] leading-relaxed text-plum/85">
-        <p>
-          I spoke with 5 Bodywise customers and analysed online reviews. Everyone liked the product, but 4 out of 5 couldn’t tell if it was working, and the
-          bottle often ran out before they could.
-        </p>
-        <p>
-          Bodywise Journey helps you know what to expect, stay consistent, and see your own progress, so the refill moment is a decision you make with proof.
-        </p>
-      </div>
-
-      <div className="mt-6 grid grid-cols-3 gap-2">
-        {STATS.map((s, i) => (
-          <motion.div key={i} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.08 }} className="card p-3 text-center">
-            <div className="font-serif text-2xl">{s.n}</div>
-            <div className="mt-1 text-[11px] leading-snug text-plum/60">{s.t}</div>
-          </motion.div>
-        ))}
-      </div>
-      <p className="mt-2 text-center text-[11px] text-plum/45">From 5 customer interviews (anonymised).</p>
+      <div className="label mb-1">Bodywise Journey</div>
+      <h1 className="text-[32px] leading-tight">Settings</h1>
+      <p className="mt-2 text-[15px] leading-relaxed text-plum/75">Know what to expect, stay consistent, and see your own progress.</p>
 
       <div className="mt-6 space-y-2">
         {[
@@ -67,7 +44,9 @@ export default function About({ onBack }: { onBack: () => void }) {
         <div className="card mt-6 p-4 text-sm">
           <div className="label mb-2">Your setup</div>
           <div className="space-y-1 text-plum/80">
-            <div>🧴 {PRODUCTS[p.productId].name}</div>
+            {routineOf(p).map((r) => (
+              <div key={r.id}>🧴 {PRODUCTS[r.id].name}</div>
+            ))}
             <div>{GOALS[p.goalId].emoji} {GOALS[p.goalId].label}</div>
             <div>{SKIN_TYPES[p.skinType].emoji} {SKIN_TYPES[p.skinType].label} skin</div>
           </div>
@@ -113,7 +92,7 @@ export default function About({ onBack }: { onBack: () => void }) {
       <p className="mt-6 text-center text-[11px] text-plum/45">
         An independent concept built for the Mosaic Wellness Builder Challenge. Not an official Bodywise app. Not medical advice.
       </p>
-      <p className="mt-2 text-center text-[11px] text-plum/35">App version 3.0</p>
+      <p className="mt-2 text-center text-[11px] text-plum/35">App version 3.1</p>
     </div>
   );
 }

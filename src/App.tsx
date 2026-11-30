@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { BarChart3, CalendarHeart, FileHeart, Info, Route, X } from 'lucide-react';
+import { BarChart3, CalendarHeart, FileHeart, Route, Settings, X } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ToastHost } from './components/ui';
 import { useStore } from './lib/store';
@@ -82,7 +82,6 @@ export default function App() {
           setStartWith(undefined);
           setOnboarding(true);
         }}
-        onAbout={() => setOverlay('about')}
         onExplore={() => setOverlay('explore')}
       />
     );
@@ -154,10 +153,10 @@ function Header({ onAbout }: { onAbout: () => void }) {
       <motion.button
         whileTap={{ scale: 0.9, rotate: -10 }}
         onClick={onAbout}
-        aria-label="Settings and about"
+        aria-label="Settings"
         className="grid h-10 w-10 place-items-center rounded-full bg-white/80 shadow-card"
       >
-        <Info size={18} />
+        <Settings size={18} />
       </motion.button>
     </div>
   );
@@ -177,7 +176,7 @@ function DemoBanner() {
           <div className="mb-3 flex items-center gap-3 rounded-2xl bg-peach/40 px-4 py-2.5 text-sm">
             <span className="text-base">✨</span>
             <span className="flex-1">
-              You’re viewing <b>sample data</b>. Reset anytime in <Info size={12} className="inline" />.
+              You’re viewing <b>sample data</b>. Reset anytime in <Settings size={12} className="inline" /> Settings.
             </span>
             <button aria-label="Dismiss" onClick={() => patch({ demoBannerDismissed: true })} className="grid h-7 w-7 place-items-center rounded-full bg-white/60">
               <X size={14} />
